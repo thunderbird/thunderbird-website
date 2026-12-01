@@ -2,18 +2,23 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/. -#}
 
-{% set fru_form_id = fru_form_id|default('nov26-3') %}
+{% set fru_form_id = fru_form_id|default('dec26-1') %}
 {% set utm_content = utm_content|default('cta_a') %}
-{% set utm_campaign = utm_campaign|default('nov26-3_appeal') %}
-{% set donation_base_url = donation_base_url|default(url('updates.153.appeal.nov26-3a.donate')) %}
+{% set utm_campaign = utm_campaign|default('dec26-1_appeal') %}
+{% set donation_base_url = donation_base_url|default(url('updates.153.appeal.dec26-1a.donate')) %}
 
 {% extends "thunderbird/153.0/nov26-1a/index.html" %}
 
+{# nov26 styles plus the dec26-1 background and layout. #}
+{% block base_css %}
+<link href="{{ static('css/appeal-dec26-style.css') }}" rel="stylesheet" type="text/css" />
+{% endblock %}
+
 {% block page_title %}{{ _('Only 3% of users support Thunderbird') }}{% endblock %}
 
-{# Illustrated background shared by the nov26-3 variants (replaces the animated nov26-1 one). #}
+{# Illustrated background shared by the dec26-1 variants (replaces the animated nov26-1 one). #}
 {% block appeal_gradient %}
-<div class="appeal-background-3" aria-hidden="true"></div>
+<div class="appeal-background-dec26" aria-hidden="true"></div>
 {% endblock %}
 
 {# Same string as dec25-1a: small line first, large line in the span. #}
