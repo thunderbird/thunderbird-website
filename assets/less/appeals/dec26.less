@@ -20,7 +20,7 @@
     &::before {
       content: "";
       position: absolute;
-      top: -12.5vw;
+      top: -4.5vw; // ~30px of sky above the roc at 375px
       left: -3.7vw;
       width: 144vw;
       aspect-ratio: 2 / 1;
@@ -30,7 +30,7 @@
 
       // 945px wide at 768px.
       @media (min-width: @xs) {
-        top: -11.7vw;
+        top: -8.2vw; // ~30px of sky above the roc at 768px
         left: 0;
         width: 123vw;
       }
@@ -67,7 +67,7 @@
     padding-block-start: 3.25rem;
 
     @media (min-width: @xs) {
-      padding-block-start: 5.5rem;
+      padding-block: 6rem 3.875rem; // 26px gap + 36px button overhang
     }
 
     @media (min-width: @lg) {
