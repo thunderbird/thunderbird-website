@@ -1,0 +1,126 @@
+// dec26-1 appeal pages. They extend the nov26-1a template (and keep its
+// .page-appeal-nov26 page class), so this builds on the nov26 styles and
+// only adds the dec26-1 background, layout and heading.
+@import "nov26.less";
+
+:root {
+  --background-page-and-footer: #171b24;
+}
+
+.page-appeal-nov26 #moz-footer {
+  --footer-text-color: #f7f7f8;
+}
+
+.page-appeal-nov26 {
+  // ==========================================
+  // dec26-1 variants: illustrated background,
+  // title and card in a column on the left
+  // ==========================================
+
+  #appeal-body > .appeal-background-dec26 {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(270deg, #83a73a 0%, #264226 100%);
+
+    // The art, with its bottom (the grass) faded out into the gradient.
+    &::before {
+      content: "";
+      position: absolute;
+      top: -4.5vw; // ~30px of sky above the roc at 375px
+      left: -3.7vw;
+      width: 144vw;
+      aspect-ratio: 2 / 1;
+      background: url('/media/img/thunderbird/appeal/dec26/background.webp') center / 100% 100% no-repeat;
+      -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+
+      // 945px wide at 768px.
+      @media (min-width: @xs) {
+        top: -8.2vw; // ~30px of sky above the roc at 768px
+        left: 0;
+        width: 123vw;
+      }
+
+      @media (min-width: @lg) {
+        content: none;
+      }
+    }
+
+    @media (min-width: @lg) {
+      background: #9ccdf3 url('/media/img/thunderbird/appeal/dec26/background.webp') max(50%, -40.75rem) bottom / max(100%, 160rem) auto no-repeat;
+    }
+  }
+
+  .appeal-background-dec26 ~ #appeal-header,
+  .appeal-background-dec26 ~ .letter-container {
+    width: calc(100% - 2.5rem);
+    max-width: none;
+    margin-inline: 0;
+
+    @media (min-width: @xs) {
+      width: calc(100% - 4.5rem);
+    }
+
+    @media (min-width: @lg) {
+      max-width: 40.5rem; // 648px
+      align-self: flex-start;
+      margin-inline-start: max(2.5rem, calc(50% - 37.5rem));
+    }
+  }
+
+  .appeal-background-dec26 ~ #appeal-header {
+    padding-inline: 0;
+    padding-block-start: 3.25rem;
+
+    @media (min-width: @xs) {
+      padding-block: 12.5vw 3.875rem;
+    }
+
+    @media (min-width: @lg) {
+      padding-block: 4.5rem 6.25rem;
+    }
+
+    #appeal-heading {
+      font-size: 1.125rem;
+      text-transform: none;
+      max-width: none;
+
+      @media (min-width: @xs) {
+        font-size: clamp(1.125rem, 3.9vw, 1.875rem);
+      }
+
+      @media (min-width: @xl) {
+        font-size: 2rem;
+      }
+
+      & > span {
+        font-size: 1.875rem;
+        text-transform: uppercase;
+        margin-block: 0.5rem 0;
+        max-width: 8.5em; // wraps onto 2 lines
+
+        @media (min-width: @xs) {
+          font-size: clamp(2.25rem, 7.8vw, 3.75rem);
+        }
+
+        @media (min-width: @xl) {
+          font-size: 4.5rem;
+        }
+      }
+    }
+  }
+
+  .appeal-background-dec26 ~ .letter-container {
+    box-shadow: 0 12px 20px 0 rgba(25, 81, 143, 0.2);
+
+    @media (min-width: @xs) and (max-width: (@lg - 0.0625rem)) {
+      margin-block-end: -2.75rem;
+    }
+
+    @media (min-width: @lg) {
+      padding: 7rem 3rem 3rem;
+    }
+  }
+}

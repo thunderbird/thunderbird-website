@@ -14,9 +14,9 @@
     </div>
     <div id="tb-legal">
       <p>
-        {%- trans url=url('foundation.licensing.website-content') -%}
-        Thunderbird Technologies Corporation.
-        Proudly part of the Mozilla family.
+        {%- trans url=url('foundation.licensing.website-content'), tb_url='https://www.thunderbird.net/' -%}
+        <a href="{{ tb_url }}" class="inline-link">Thunderbird Technologies Corporation</a>.
+        <em>Proudly part of the Mozilla family.</em>
         Portions of this content are ©1998–{{ current_year }} by individual
         contributors. Content available under
         a <a href="{{ url }}" class="inline-link">Creative Commons license</a>.

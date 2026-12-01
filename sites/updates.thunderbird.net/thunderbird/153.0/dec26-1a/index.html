@@ -1,0 +1,46 @@
+{# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/. -#}
+
+{% set fru_form_id = fru_form_id|default('dec26-1') %}
+{% set utm_content = utm_content|default('cta_a') %}
+{% set utm_campaign = utm_campaign|default('dec26-1_appeal') %}
+{% set donation_base_url = donation_base_url|default(url('updates.153.appeal.dec26-1a.donate')) %}
+
+{% extends "thunderbird/153.0/nov26-1a/index.html" %}
+
+{# nov26 styles plus the dec26-1 background and layout. #}
+{% block base_css %}
+<link href="{{ static('css/appeal-dec26-style.css') }}" rel="stylesheet" type="text/css" />
+{% endblock %}
+
+{% block page_title %}{{ _('Only 3% of users support Thunderbird') }}{% endblock %}
+
+{# Illustrated background shared by the dec26-1 variants (replaces the animated nov26-1 one). #}
+{% block appeal_gradient %}
+<div class="appeal-background-dec26" aria-hidden="true"></div>
+{% endblock %}
+
+{# Same string as dec25-1a: small line first, large line in the span. #}
+{% block appeal_headline %}
+<h1 id="appeal-heading" aria-label="{{ _('Only 3% of users support Thunderbird') }}">
+  {{ _('Only 3% of users <span>SUPPORT THUNDERBIRD</span>') }}
+</h1>
+{% endblock %}
+
+{% block appeal_lead %}{% endblock %}
+
+{# The roc is part of the background image. #}
+{% block appeal_illustration %}{% endblock %}
+
+{% block appeal_body %}
+<p>
+  {{ _('Every update, every fix, and every new feature we released this year exists thanks to users who chose to support Thunderbird. That support keeps the servers running, the bugs fixed, and new features coming.') }}
+</p>
+<p>
+  <strong>{{ _('Your donation keeps Thunderbird independent, free and available for millions of people around the world.') }}</strong>
+</p>
+<p>
+  {{ _('If you get value from Thunderbird, please help keep it alive. We can’t do this without you.') }}
+</p>
+{% endblock %}

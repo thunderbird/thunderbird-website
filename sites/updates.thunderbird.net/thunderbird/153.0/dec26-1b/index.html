@@ -1,0 +1,22 @@
+{# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/. -#}
+
+{% set utm_content = utm_content|default('cta_b') %}
+{% set donation_base_url = donation_base_url|default(url('updates.153.appeal.dec26-1b.donate')) %}
+
+{# Same background, title and layout as dec26-1a, with a different letter. #}
+{% extends "thunderbird/153.0/dec26-1a/index.html" %}
+
+{# Same strings as dec25-1a. #}
+{% block appeal_body %}
+<p>
+  {{ _('Thunderbird is built by a small, passionate team along with a global community that believes in the <b>power of privacy, freedom and open source</b>. Your support pays for secure servers, robust infrastructure and the dedicated team of people who make it all happen.')}}
+</p>
+<p>
+  {{ _('<b>Together we can continue to prove that privacy respecting technology can compete and thrive.</b>')}}
+</p>
+<p>
+  {{ _('If you love using Thunderbird, please consider supporting it.')}}
+</p>
+{% endblock %}
