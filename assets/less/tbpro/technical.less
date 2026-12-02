@@ -22,39 +22,48 @@ body {
     background-color: @color-page-bg;
 }
 
-// Undo the homepage hero grid that tbpro.css applies to every masthead.
+// The page heading lives in #tech-specs, so the masthead is unused.
+// tbpro.css gives every masthead the homepage hero grid and a top
+// margin, which would leave an empty gap here.
 header#masthead {
-    display: block;
-    margin-top: @space-24;
-    max-width: @content-width;
+    display: none;
+}
 
-    h1 {
-        .mixin-font-styles(@family-metropolis, 300, 1.5rem, 1.1);
-        color: @color-heading;
-        margin: 0;
-        text-shadow: none;
-        white-space: normal;
-    }
+// With the masthead hidden, #site-header's bottom margin collapses out of
+// .top-gradient, so give the band its own bottom padding instead.
+.top-gradient {
+    padding-block-end: 2rem; // xs: not specified in Zeplin
 
     @media (min-width: @md) {
-        margin-top: 3rem;
-
-        h1 {
-            .mixin-font-styles(@family-metropolis, 300, 2.25rem, 1.2, -0.36px);
-        }
+        padding-block-end: 2.5rem; // lg: 32px from Zeplin
     }
 }
 
+#site-header {
+    margin-block-end: 0;
+}
+
+// The flex gap also spaces the heading from the first accordion.
 #tech-specs {
     display: flex;
     flex-direction: column;
     gap: @gutter;
     max-width: @content-width;
-    padding-block: @gutter @space-24;
+    padding-block: @space-24;
+
+    h1 {
+        .mixin-font-styles(@family-metropolis, 300, 1.5rem, 1.1);
+        color: @color-heading;
+        margin: 0;
+    }
 
     @media (min-width: @md) {
         gap: @space-24;
-        padding-block: @space-24 @space-72;
+        padding-block: 3rem @space-72;
+
+        h1 {
+            .mixin-font-styles(@family-metropolis, 300, 2.25rem, 1.2, -0.36px);
+        }
     }
 }
 
