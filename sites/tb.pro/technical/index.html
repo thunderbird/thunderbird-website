@@ -16,7 +16,14 @@
   <section id="tech-specs" class="primary-block">
     <h1>{{ _('Subscription Technical Specs') }}</h1>
 
-    <details class="spec-group" open>
+    <p class="intro">
+      {% trans trimmed url=url('tbpro.support') %}
+        Here is a plain look at what's under the hood of Thundermail: how it connects, what's included, where your data lives, and how it's protected.
+        If something below doesn't answer your question, our <a href="{{ url }}">support team</a> is happy to help.
+      {% endtrans %}
+    </p>
+
+    <details class="spec-group">
       <summary>{{ _('Thundermail Features') }}</summary>
       <dl>
         <dt>{{ _('Protocols') }}</dt>

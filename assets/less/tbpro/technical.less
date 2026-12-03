@@ -32,10 +32,10 @@ header#masthead {
 // With the masthead hidden, #site-header's bottom margin collapses out of
 // .top-gradient, so give the band its own bottom padding instead.
 .top-gradient {
-    padding-block-end: 2rem; // xs: not specified in Zeplin
+    padding-block-end: 2rem; // xs: 32px
 
     @media (min-width: @md) {
-        padding-block-end: 2.5rem; // lg: 32px from Zeplin
+        padding-block-end: 2.5rem; // lg: 40px
     }
 }
 
@@ -43,7 +43,7 @@ header#masthead {
     margin-block-end: 0;
 }
 
-// The flex gap also spaces the heading from the first accordion.
+// The flex gap also spaces the heading and intro from the accordions.
 #tech-specs {
     display: flex;
     flex-direction: column;
@@ -55,6 +55,18 @@ header#masthead {
         .mixin-font-styles(@family-metropolis, 300, 1.5rem, 1.1);
         color: @color-heading;
         margin: 0;
+    }
+
+    // Not in Zeplin: styled like the spec details (dd).
+    .intro {
+        .mixin-font-styles(@family-inter, 400, 1rem, 1.32);
+        color: @color-text;
+        margin: 0;
+
+        a {
+            color: @color-heading;
+            text-decoration: underline;
+        }
     }
 
     @media (min-width: @md) {
