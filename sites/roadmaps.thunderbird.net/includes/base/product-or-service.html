@@ -11,12 +11,12 @@
 
 {% block pre_footer %}
 <div id="roadmaps-site-nav">
-  <h4>Project roadmaps</h4>
+  <h4>{{ _('Project roadmaps') }}</h4>
   <div>
-    <a href="{{ url('roadmaps.desktop') }}" aria-label="Desktop roadmap">Desktop</a>
-    <a href="{{ url('roadmaps.android') }}" aria-label="Android roadmap">Android</a>
-    <a href="{{ url('roadmaps.ios') }}" aria-label="iOS roadmap">iOS</a>
-    <a href="{{ url('roadmaps.services') }}" aria-label="Services roadmap">Services</a>
+    <a href="{{ url('roadmaps.desktop') }}" aria-label="{{ _('Desktop roadmap') }}">{{ _('Desktop') }}</a>
+    <a href="{{ url('roadmaps.android') }}" aria-label="{{ _('Android roadmap') }}">{{ _('Android') }}</a>
+    <a href="{{ url('roadmaps.ios') }}" aria-label="{{ _('iOS roadmap') }}">{{ _('iOS') }}</a>
+    <a href="{{ url('roadmaps.services') }}" aria-label="{{ _('Services roadmap') }}">{{ _('Services') }}</a>
   </div>
 </div>
 <script>

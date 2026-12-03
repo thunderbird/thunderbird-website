@@ -4,7 +4,7 @@
 
 {% set active_page = "download" %}
 {% extends "includes/base/page.html" %}
-{% from "includes/_enonly/product-all-macros.html" import build_table with context %}
+{% from 'includes/download/macros/product-all.html' import build_table with context %}
 {% from 'includes/download/macros/download-mobile.html' import download_mobile_btns with context %}
 
 {% block page_title %}{{ _('Download') }}{% endblock %}
@@ -66,13 +66,20 @@
             <strong>{{ _('Release Channel') }}</strong>
           </label>
           <select id="download-release-select" name="channel" dir="ltr" class="form-select">
+            {% set channel_labels = {
+              'esr': _('Extended Support Release'),
+              'release': _('Release'),
+              'beta': _('Beta'),
+              'daily': _('Daily'),
+            } %}
             {% for channel, channel_name in get_channels().items() %}
+              {% set channel_label = channel_labels.get(channel, channel_name) %}
               {% if settings.DEFAULT_RELEASE_VERSION == channel %}
-                {% set option_name = 'Thunderbird %(channel_name)s (Recommended)'|format(channel_name=channel_name) %}
+                {% set option_name = _('Thunderbird %(channel_name)s (Recommended)')|format(channel_name=channel_label) %}
               {% else %}
-                {% set option_name = 'Thunderbird %(channel_name)s'|format(channel_name=channel_name) %}
+                {% set option_name = _('Thunderbird %(channel_name)s')|format(channel_name=channel_label) %}
               {% endif %}
-            <option value="{{ channel }}">{{ _(option_name) }}</option>
+              <option value="{{ channel }}">{{ option_name }}</option>
             {% endfor %}
           </select>
 
