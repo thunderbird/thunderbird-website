@@ -72,7 +72,7 @@
               {% else %}
                 {% set option_name = 'Thunderbird %(channel_name)s'|format(channel_name=channel_name) %}
               {% endif %}
-            <option value="{{ channel }}">{{ _(option_name) }}</option>
+            <option value="{{ channel }}">{{ option_name }}</option>
             {% endfor %}
           </select>
 
