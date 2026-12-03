@@ -4,7 +4,7 @@
 
 {% set active_page = "download" %}
 {% extends "includes/base/page.html" %}
-{% from "includes/_enonly/product-all-macros.html" import build_table with context %}
+{% from 'includes/download/macros/product-all.html' import build_table with context %}
 {% from 'includes/download/macros/download-mobile.html' import download_mobile_btns with context %}
 
 {% block page_title %}{{ _('Download') }}{% endblock %}
@@ -61,7 +61,7 @@
             {% endfor %}
           </select>
 
-          <!-- 2. Channel -->
+          {# Release channel names are proper product names. Keep them unchanged across locales. #}
           <label class="pretend-to-be-h6" for="download-release-select" role="group">
             <strong>{{ _('Release Channel') }}</strong>
           </label>
@@ -72,7 +72,7 @@
               {% else %}
                 {% set option_name = 'Thunderbird %(channel_name)s'|format(channel_name=channel_name) %}
               {% endif %}
-            <option value="{{ channel }}">{{ _(option_name) }}</option>
+            <option value="{{ channel }}">{{ option_name }}</option>
             {% endfor %}
           </select>
 

@@ -3,21 +3,27 @@
 <div class="product-roadmap-header">
 <h1>{{ _('Services Roadmap') }}</h1>
 <p>{{ _('Thundermail Services and Infrastructure Support. Follow the roadmap from active work to future ideas. Timelines may change as we learn and iterate.') }}</p>
-<p style="font-size: 16px;">{{ _('Last updated August 4, 2026') }}</p>
+<p style="font-size: 16px;">{{ _('Last updated October 22, 2026') }}</p>
 <p><a href="https://ideas.tb.pro">{{ _('Submit your ideas for Thundermail') }}</a></p>
 </div>
 <h2><i class="ph ph-pulse"></i>{{ _('Active') }}</h2>
 <ul>
-<li><strong>{{ _('Active Sessions') }}</strong>{{ _('Give the user a view on their active sessions and allow them to end the session.') }}</li>
-<li><strong>{{ _('Thundermail: Webmail') }}</strong>{{ _('What would an email service be without webmail? We will spend time making the proof of concept more usable, and enable this as an experimental feature for users willing to try new things early. The scope will initially be limited to basic folder visibility and message display.') }}</li>
+<li><strong>{{ _('Thundermail: Webmail') }}</strong>{{ _('What would an email service be without webmail? We will spend time making the proof of concept more usable, and enable this as an experimental feature for users willing to try new things early. The scope will initially be limited to basic folder visibility and message display. An alpha version has shipped to users, and we are continuing to work on the initial milestones, including integrating webmail into the main product headers. Work on webmail will continue into 2027.') }}</li>
+<li><strong>{{ _('Account Offboarding') }}</strong>{{ _('Work has begun on the account offboarding process. This is a complex project with many moving pieces, so we are breaking it down to focus on the highest-impact parts first. Work will continue through Q4 and into early 2027.') }}</li>
+<li><strong>{{ _('Accessibility Improvements') }}</strong>{{ _('An ongoing effort across all our products. We are currently running a UX audit and usability study on Thundermail webmail.') }}</li>
 </ul>
 <h2><i class="ph ph-calendar-blank"></i>{{ _('Planned') }}</h2>
 <ul>
-<li><strong>{{ _('Improve Thundermail Add-on Integration') }}</strong>{{ _('We are shipping an add-on that enables Thundermail features in Thunderbird desktop. To keep the barrier to entry low, we want to improve integration by using the system add-on or the new account add-on mechanism. This makes these features easier to discover and use within Thunderbird.') }}</li>
-<li><strong>{{ _('Import email, contacts, and calendar feature') }}</strong>{{ _('As one of the top ideas on ideas.tb.pro, we have added this suggestion from: https://ideas.tb.pro/p/import-email-calendar-and-contacts-feature and it fits into our quest to make Thundermail the users’ primary inbox.') }}</li>
+<li><strong>{{ _('Import email, contacts, and calendar feature') }}</strong>{{ _('As one of the top ideas on ideas.tb.pro, we have added this suggestion from: https://ideas.tb.pro/p/import-email-calendar-and-contacts-feature and it fits into our quest to make Thundermail the users’ primary inbox. Now planned for 2027.') }}</li>
 </ul>
 <h2><i class="ph ph-rocket-launch"></i>{{ _('Shipped') }}</h2>
 <ul>
+<li><strong>{{ _('Improve Thundermail Add-on Integration') }}</strong>{{ _('The add-on that enables Thundermail features in Thunderbird desktop now ships as a system add-on, keeping the barrier to entry low and making these features easier to discover and use within Thunderbird.') }}<div class="date-badge">{{ _('September 2026') }}</div></li>
+<li><strong>{{ _('Active Sessions') }}</strong>{{ _('Give the user a view on their active sessions and allow them to end the session.') }}<div class="date-badge">{{ _('September 2026') }}</div></li>
+<li><strong>{{ _('Observability and Alerting') }}</strong>{{ _('Improved monitoring and alerting across our services.') }}<div class="date-badge">{{ _('September 2026') }}</div></li>
+<li><strong>{{ _('Services Logging') }}</strong>{{ _('Centralized logging for our services.') }}<div class="date-badge">{{ _('September 2026') }}</div></li>
+<li><strong>{{ _('ArgoCD and CI/CD Improvements') }}</strong>{{ _('Improved our deployment pipelines and continuous delivery tooling.') }}<div class="date-badge">{{ _('September 2026') }}</div></li>
+<li><strong>{{ _('Staff OIDC Instance') }}</strong>{{ _('Set up a staff OpenID Connect (OIDC) instance for MZLA services.') }}<div class="date-badge">{{ _('September 2026') }}</div></li>
 <li><strong>{{ _('MFA Support') }}</strong>{{ _('Multifactor authentication via TOTP or a similar method is an essential security feature.') }}<div class="date-badge">{{ _('June 2026') }}</div></li>
 <li><strong>{{ _('Send UI Completion') }}</strong>{{ _('Send was shipped as a system add-on and that UI work was completed.') }}<div class="date-badge">{{ _('June 2026') }}</div></li>
 <li><strong>{{ _('Thundermail: Spam Filtering') }}</strong>{{ _('The spam filtering was very aggressive, causing many emails to unintentionally land in the spam folder. The filtering mechanism has been changed to significantly improve this behavior. A big thank you to Mauro and team from Stalwart, who have made the spam detection algorithm more sophisticated and accurate!') }}<div class="date-badge">{{ _('March 2026') }}</div></li>
