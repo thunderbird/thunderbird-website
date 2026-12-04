@@ -29,6 +29,7 @@ class TestWSGI:
         assert 'en' in langs
         assert langs.get('en') == 'en-US'
         assert langs.get('pt') == 'pt-BR'
+        assert set(langs.values()) <= set(settings.PROD_LANGUAGES)
 
     def test_get_best_language(self):
         """Test get_best_language to ensure the input locales return as expected."""
@@ -40,6 +41,12 @@ class TestWSGI:
             'foo': 'en-US',  # doesn't exist, so fallbacks to default locale
             'en': 'en-US', # alias
             'pt': 'pt-BR', # alias
+            'km,en;q=0.8': 'km',
+            'bs,en;q=0.8': 'bs',
+            'eo,en;q=0.8': 'eo',
+            'fa,en;q=0.8': 'fa',
+            'hi-IN,fr;q=0.8': 'fr',
+            'bn-BD,fr;q=0.8': 'fr',  # Retired locale falls back to the next preference
         }
 
         for lang_in, lang_out in langs.items():

@@ -300,14 +300,16 @@ class Site(object):
         self._env.install_gettext_translations(translator)
         self._env.globals.update(translations=translator.get_translations(), l10n_css=translator.l10n_css)
 
-    def _write_favicon_htaccess(self):
-        """Write an .htaccess to `self.renderpath` that points to the favicon."""
+    def _write_root_htaccess(self):
+        """Write favicon and retired locale rewrites for the site root."""
         htpath = os.path.join(self.renderpath, '.htaccess')
         mode = 'w'
         if os.path.isfile(htpath):
             mode = 'a'
+        retired_locales = '|'.join(settings.RETIRED_WEBSITE_LOCALES)
         with open(htpath, mode) as f:
             f.write('RewriteEngine On\nRewriteRule ^favicon.ico$ {path}\n'.format(path=settings.FAVICON_PATH))
+            f.write(f'RewriteRule ^(?:{retired_locales})(?:/(.*))?$ /{settings.LANGUAGE_CODE}/$1 [R=302,L]\n')
 
     def _copy_apple_pay_domain_verification(self):
         """Copies over FRU's merchantid to `self.renderpath/.well-known` for Apple Pay domain verification purposes"""
@@ -542,7 +544,7 @@ class Site(object):
             env[k].urls()
         if self.js_bundles:
             self._concat_js()
-        self._write_favicon_htaccess()
+        self._write_root_htaccess()
         self._copy_apple_pay_domain_verification()
 
     def _render_template(self, template_path, output_path, **kwargs):
