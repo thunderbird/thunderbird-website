@@ -37,7 +37,7 @@
 
     <div id="appeal-letter" class="letter-container font-xl">
       <section id="donate-button-container">
-        {{ donate_button(form_id=fru_form_id, campaign=utm_campaign, source=utm_source, content=utm_content, base_url=donation_base_url, disable_donation_blocked_notice=disable_donation_blocked_notice) }}
+        {{ donate_button(form_id=fru_form_id, campaign=utm_campaign, source=utm_source, medium=utm_medium, content=utm_content, base_url=donation_base_url, disable_donation_blocked_notice=disable_donation_blocked_notice) }}
       </section>
       <div id="letter-contents">
         {% block appeal_body %}
