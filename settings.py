@@ -511,6 +511,7 @@ TBPRO_CSS = {
     'waitlist': ['less/tbpro/waitlist.less'],
     # Purely informational, like /terms and /privacy
     'plain': ['less/tbpro/plain.less'],
+    'technical': ['less/tbpro/technical.less'],
 }
 
 TBPRO_JS = {
