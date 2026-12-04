@@ -42,6 +42,9 @@ class TestWSGI:
             'en': 'en-US', # alias
             'pt': 'pt-BR', # alias
             'km,en;q=0.8': 'km',
+            'bs,en;q=0.8': 'bs',
+            'eo,en;q=0.8': 'eo',
+            'fa,en;q=0.8': 'fa',
             'hi-IN,fr;q=0.8': 'fr',
             'bn-BD,fr;q=0.8': 'fr',  # Retired locale falls back to the next preference
         }

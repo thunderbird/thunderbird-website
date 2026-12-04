@@ -2,9 +2,9 @@
 
 # Languages we build the site in.
 PROD_LANGUAGES = (
-    'af', 'ar', 'ast', 'be', 'bg', 'br', 'ca', 'cak', 'cs',
+    'af', 'ar', 'ast', 'be', 'bg', 'br', 'bs', 'ca', 'cak', 'cs',
     'cy', 'da', 'de', 'dsb', 'el', 'en-CA', 'en-GB', 'en-US',
-    'es-AR', 'es-CL', 'es-ES', 'es-MX', 'et', 'eu',
+    'eo', 'es-AR', 'es-CL', 'es-ES', 'es-MX', 'et', 'eu', 'fa',
     'fi', 'fr', 'fy-NL', 'ga-IE', 'gd', 'gl', 'gn', 'he', 'hr', 'hsb',
     'hu', 'hy-AM', 'id', 'is', 'it', 'ja',
     'ka', 'kab', 'kk', 'km', 'ko', 'lt', 'lv', 'ms', 'nb-NO', 'nl',
@@ -15,7 +15,7 @@ PROD_LANGUAGES = (
 
 # Redirect URLs from retired website locales to the default locale.
 RETIRED_WEBSITE_LOCALES = (
-    'ach', 'an', 'as', 'az', 'bn', 'bs', 'en-ZA', 'eo', 'fa', 'ff',
+    'ach', 'an', 'as', 'az', 'bn', 'en-ZA', 'ff',
     'gu-IN', 'hi-IN', 'kn', 'lij', 'ltg', 'mai', 'mk', 'ml',
     'mr', 'my', 'ne-NP', 'oc', 'or', 'si', 'son', 'ta', 'te', 'ur',
     'xh', 'zu',
