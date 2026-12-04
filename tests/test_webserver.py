@@ -51,7 +51,6 @@ def get(path: str, host: str, accept_language: str = "en-US") -> requests.Respon
 TEST_CASES = [
     # www.thunderbird.net - 200 responses
     ("www.thunderbird.net", "/en-US/", 200, None),
-    ("www.thunderbird.net", "/hye/", 200, None),
     ("www.thunderbird.net", "/ia/download/beta/", 200, None),
 
     # www.thunderbird.net - redirects
@@ -151,7 +150,6 @@ def test_redirects_use_https(host: str, path: str, expected_status: int, expecte
 LOCALE_TESTS = [
     ("www.thunderbird.net", "/", "en-US", "/en-US/"),
     ("www.thunderbird.net", "/", "fr", "/fr/"),
-    ("www.thunderbird.net", "/", "hye", "/hye/"),
     ("www.thunderbird.net", "/", "ia", "/ia/"),
     ("www.thunderbird.net", "/", "ja", "/ja/"),
     # tb.pro doesn't have translations for all strings yet, so it always
