@@ -57,6 +57,7 @@ TEST_CASES = [
     ("www.thunderbird.net", "/ja-JP-mac/", 302, "/ja/"),
     ("www.thunderbird.net", "/get-involved/", 302, "/participate/"),
     ("www.thunderbird.net", "/bn-BD/", 302, "/bn/"),
+    ("www.thunderbird.net", "/bn/donate/?utm_source=test", 302, "/en-US/donate/?utm_source=test"),
     ("www.thunderbird.net", "/thunderbird/system-requirements/", 302, "/system-requirements/"),
     ("www.thunderbird.net", "/thunderbird/notes/", 302, "/notes/"),
     ("www.thunderbird.net", "/features/", 302, "www.thunderbird.net/"),
@@ -64,6 +65,7 @@ TEST_CASES = [
     # start.thunderbird.net
     ("start.thunderbird.net", "/", 302, "/en-US/release/"),
     ("start.thunderbird.net", "/ja-JP-mac/", 302, "/ja/"),
+    ("start.thunderbird.net", "/en-ZA/release/", 302, "/en-US/release/"),
 
     # updates.thunderbird.net
     ("updates.thunderbird.net", "/en-US/thunderbird/128.0/dec24/", 200, None),

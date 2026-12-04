@@ -2,19 +2,23 @@
 
 # Languages we build the site in.
 PROD_LANGUAGES = (
-    'ach', 'af', 'an', 'ar', 'as', 'ast', 'az', 'be', 'bg',
-    'bn', 'br', 'bs', 'ca', 'cak', 'cs',
+    'af', 'ar', 'ast', 'be', 'bg', 'br', 'ca', 'cak', 'cs',
     'cy', 'da', 'de', 'dsb', 'el', 'en-CA', 'en-GB', 'en-US',
-    'en-ZA', 'eo', 'es-AR', 'es-CL', 'es-ES', 'es-MX', 'et',
-    'eu', 'fa', 'ff', 'fi', 'fr', 'fy-NL', 'ga-IE', 'gd',
-    'gl', 'gn', 'gu-IN', 'he', 'hi-IN', 'hr', 'hsb',
+    'es-AR', 'es-CL', 'es-ES', 'es-MX', 'et', 'eu',
+    'fi', 'fr', 'fy-NL', 'ga-IE', 'gd', 'gl', 'gn', 'he', 'hr', 'hsb',
     'hu', 'hy-AM', 'id', 'is', 'it', 'ja',
-    'ka', 'kab', 'kk', 'km', 'kn', 'ko', 'lij', 'lt', 'ltg', 'lv',
-    'mai', 'mk', 'ml', 'mr', 'ms', 'my', 'nb-NO', 'ne-NP', 'nl',
-    'nn-NO', 'oc', 'or', 'pa-IN', 'pl', 'pt-BR', 'pt-PT',
-    'rm', 'ro', 'ru', 'si', 'sk', 'sl', 'son', 'sq',
-    'sr', 'sv-SE', 'ta', 'te', 'th', 'tr', 'uk', 'ur',
-    'uz', 'vi', 'xh', 'zh-CN', 'zh-TW', 'zu'
+    'ka', 'kab', 'kk', 'km', 'ko', 'lt', 'lv', 'ms', 'nb-NO', 'nl',
+    'nn-NO', 'pa-IN', 'pl', 'pt-BR', 'pt-PT',
+    'rm', 'ro', 'ru', 'sk', 'sl', 'sq', 'sr', 'sv-SE',
+    'th', 'tr', 'uk', 'uz', 'vi', 'zh-CN', 'zh-TW'
+)
+
+# Redirect URLs from retired website locales to the default locale.
+RETIRED_WEBSITE_LOCALES = (
+    'ach', 'an', 'as', 'az', 'bn', 'bs', 'en-ZA', 'eo', 'fa', 'ff',
+    'gu-IN', 'hi-IN', 'kn', 'lij', 'ltg', 'mai', 'mk', 'ml',
+    'mr', 'my', 'ne-NP', 'oc', 'or', 'si', 'son', 'ta', 'te', 'ur',
+    'xh', 'zu',
 )
 
 # Languages that require RTL support.
@@ -72,8 +76,6 @@ FA_LANGUAGES = {
 # will be used in urlresolvers to determine the
 # best-matching locale from the user's Accept-Language header.
 CANONICAL_LOCALES = {
-    'bn-BD': 'bn',  # https://github.com/thunderbird/thunderbird.net-l10n/issues/1
-    'bn-IN': 'bn',  # These two locales were merged for the above issue.
     'en': 'en-US',
     'es': 'es-ES',
     'ja-jp-mac': 'ja',
