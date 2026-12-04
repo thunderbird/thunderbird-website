@@ -6,7 +6,7 @@ PROD_LANGUAGES = (
     'cy', 'da', 'de', 'dsb', 'el', 'en-CA', 'en-GB', 'en-US',
     'eo', 'es-AR', 'es-CL', 'es-ES', 'es-MX', 'et', 'eu', 'fa',
     'fi', 'fr', 'fy-NL', 'ga-IE', 'gd', 'gl', 'gn', 'he', 'hr', 'hsb',
-    'hu', 'hy-AM', 'id', 'is', 'it', 'ja',
+    'hu', 'hy-AM', 'hye', 'ia', 'id', 'is', 'it', 'ja',
     'ka', 'kab', 'kk', 'km', 'ko', 'lt', 'lv', 'ms', 'nb-NO', 'nl',
     'nn-NO', 'pa-IN', 'pl', 'pt-BR', 'pt-PT',
     'rm', 'ro', 'ru', 'sk', 'sl', 'sq', 'sr', 'sv-SE',
