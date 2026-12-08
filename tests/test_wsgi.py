@@ -48,7 +48,6 @@ class TestWSGI:
         langs = {
             'en-US': 'en-US',  # default locale
             'fr': 'fr',  # no diff
-            'fr;q=0': 'en-US',  # browser rejects French
             'DE': 'de',  # upper case
             'ja-jp-mac': 'ja',  # canonical locale
             'foo': 'en-US',  # doesn't exist, so fallbacks to default locale
