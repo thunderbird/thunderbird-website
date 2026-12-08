@@ -151,11 +151,16 @@
       margin-inline-start: 2.25rem;
     }
 
-    @media (min-width: @sm) {
-      max-width: 34.625rem; // 554px
+    @media (min-width: @xs) and (max-width: (@sm - 0.0625rem)) {
+      padding-inline: 1.25rem;
+      padding-block: 5rem 2rem;
     }
 
-    // Below @xs the (taller) donate button sits inside the top of the card.
+    @media (min-width: @sm) {
+      max-width: 34.625rem; // 554px
+      padding-inline: 2.875rem; // (34.625rem - 28.875rem) / 2
+    }
+
     @media (max-width: (@xs - 0.0625rem)) {
       padding-block-start: 5.4375rem; // 4rem + 1.4375rem (23px)
     }
@@ -164,12 +169,8 @@
   // Undo the nov26 button tweaks.
   .appeal-background-dec26-1a ~ .letter-container #donate-button-container {
     filter: none;
-    width: calc(100% + 2px); // as wide as the card on mobile
-
-    @media (min-width: @md) {
-      width: 100%;
-      max-width: 29.375rem;
-    }
+    width: 100%; // as wide as the card on mobile
+    max-width: 29.375rem;
 
     &:hover #donate-banner-right {
       -webkit-text-stroke: 0;
