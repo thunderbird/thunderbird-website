@@ -59,6 +59,7 @@ def get_best_language(accept_lang, languages=settings.PROD_LANGUAGES):
     ranked = parse_accept_lang_header(accept_lang)
     FULL_LANGUAGE_MAP = get_language_map(languages)
 
+    # Try published languages in browser preference order, skipping any the browser rejects with q=0.
     for lang, quality in ranked:
         if quality == 0:
             continue
