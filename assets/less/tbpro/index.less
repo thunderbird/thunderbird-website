@@ -113,10 +113,20 @@ header#masthead {
 
         @media (min-width: @md) {
             margin-bottom: @space-18;
-            grid-column: 1;
+            grid-column: 1 / span 2;
             grid-row: 4;
-            max-width: 180px;
         }
+    }
+}
+
+#masthead .cta-button,
+.subscription-callout button {
+    width: fit-content;
+    max-width: 100%;
+    padding-inline: clamp(1rem, 5vw, 1.5rem);
+
+    > svg {
+        flex-shrink: 0;
     }
 }
 
