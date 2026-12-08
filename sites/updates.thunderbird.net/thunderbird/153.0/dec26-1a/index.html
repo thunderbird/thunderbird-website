@@ -6,6 +6,8 @@
 {% set utm_content = utm_content|default('cta_a') %}
 {% set utm_campaign = utm_campaign|default('dec26-1_appeal') %}
 {% set donation_base_url = donation_base_url|default(url('updates.153.appeal.dec26-1a.donate')) %}
+{# Extra class on the background for styles only dec26-1a gets (dec26-1b clears it). #}
+{% set dec26_variant_class = dec26_variant_class|default('appeal-background-dec26-1a') %}
 
 {% extends "thunderbird/153.0/nov26-1a/index.html" %}
 
@@ -18,7 +20,7 @@
 
 {# Illustrated background shared by the dec26-1 variants (replaces the animated nov26-1 one). #}
 {% block appeal_gradient %}
-<div class="appeal-background-dec26" aria-hidden="true"></div>
+<div class="appeal-background-dec26 {{ dec26_variant_class }}" aria-hidden="true"></div>
 {% endblock %}
 
 {# Same string as dec25-1a: small line first, large line in the span. #}

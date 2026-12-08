@@ -4,6 +4,8 @@
 
 {% set utm_content = utm_content|default('cta_b') %}
 {% set donation_base_url = donation_base_url|default(url('updates.153.appeal.dec26-1b.donate')) %}
+{# Keep the nov26 donate button and card width (the dec26-1a-only styles). #}
+{% set dec26_variant_class = dec26_variant_class|default('') %}
 
 {# Same background, title and layout as dec26-1a, with a different letter. #}
 {% extends "thunderbird/153.0/dec26-1a/index.html" %}
