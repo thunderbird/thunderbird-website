@@ -3,13 +3,13 @@ import re
 import settings
 
 
-def get_language_map():
+def get_language_map(languages=settings.PROD_LANGUAGES):
     """
     Return a complete dict of language -> URL mappings, including the canonical
     short locale maps (e.g. es -> es-ES and en -> en-US).
     :return: dict
     """
-    LUM = {i.lower(): i for i in settings.PROD_LANGUAGES}
+    LUM = {i.lower(): i for i in languages}
     langs = LUM.copy()
     langs.update((alias, target) for alias, target in settings.CANONICAL_LOCALES.items()
                  if target.lower() in LUM)
@@ -54,10 +54,10 @@ def parse_accept_lang_header(lang_string):
     return result
 
 
-def get_best_language(accept_lang):
+def get_best_language(accept_lang, languages=settings.PROD_LANGUAGES):
     """Given an Accept-Language header, return the best-matching language."""
     ranked = parse_accept_lang_header(accept_lang)
-    FULL_LANGUAGE_MAP = get_language_map()
+    FULL_LANGUAGE_MAP = get_language_map(languages)
 
     # Try published languages in browser preference order, skipping any the browser rejects with q=0.
     for lang, quality in ranked:
@@ -93,7 +93,8 @@ def application(environ, start_response):
         # Release notes, system requirements, and 'all' builds pages are only available in English.
         language_code = 'en-US'
     else:
-        language_code = get_best_language(environ.get('HTTP_ACCEPT_LANGUAGE', 'en-US'))
+        languages = settings.TBPRO_LOCALE_CURRENCIES if is_tbpro else settings.PROD_LANGUAGES
+        language_code = get_best_language(environ.get('HTTP_ACCEPT_LANGUAGE', 'en-US'), languages)
 
     # Check X-Forwarded-Proto header directly (set by load balancer)
     forwarded_proto = environ.get('HTTP_X_FORWARDED_PROTO', '').lower()

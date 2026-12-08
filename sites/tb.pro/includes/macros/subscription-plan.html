@@ -3,8 +3,7 @@
   <div class="subscription-callout">
     <h3>{{ _('Early Bird Plan') }}</h3>
     <p>{{ _('Our initial offering, ideal for most users') }}</p>
-    {# L10n: The price is in US dollars. Keep the price placeholder and superscript markup. #}
-    <h4><b>{{ _('<sup>$</sup>%(price)s') % {'price': plan.price} }}</b><span>{{ _('per month,<br>paid annually') }}</span></h4>
+    <h4><b>{{ tbpro_monthly_price(LANG) }}</b><span>{{ _('per month,<br>paid annually') }}</span></h4>
     {% if show_cta %}
     <button class="button-brand-outline-label" onclick="window.location.href='{{ href }}'">
       {{ _('Join Waitlist') }}

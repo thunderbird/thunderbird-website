@@ -13,8 +13,8 @@ class TestWSGI:
         request = Request.blank('/privacy', headers={'Host': host, 'Accept-Language': 'fr'})
         assert request.get_response(wsgi.application).location.endswith('/en-US/privacy')
 
-    def test_tbpro_preview_negotiates_website_languages(self):
-        request = Request.blank('/waitlist?ref=test', headers={'Accept-Language': 'es, it-CH;q=0.8'})
+    def test_tbpro_preview_negotiates_published_languages(self):
+        request = Request.blank('/waitlist?ref=test', headers={'Accept-Language': 'ro, es;q=0.8'})
         request.environ['mod_wsgi.process_group'] = 'tb.pro'
         response = request.get_response(wsgi.application)
         assert response.location.endswith('/es-ES/waitlist?ref=test')

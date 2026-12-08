@@ -38,13 +38,16 @@ def test_plan_renders_in_each_pages_language(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, 'LOCALE_PATH', str(locale_dir))
 
     output = tmp_path / 'tb.pro'
-    site = Site(('en-US', 'fr'), settings.TBPRO_PATH, str(output), {},
+    site = Site(('en-US', 'fr', 'ja'), settings.TBPRO_PATH, str(output), {},
                 data={'default_plan': settings.TBPRO_DEFAULT_PLAN}, extra_searchpaths=[settings.COMMON_SEARCHPATH])
     monkeypatch.setattr(site, 'build_assets', lambda: None)
     site.build_tbpro()
     for page in ('', 'appointment', 'send', 'waitlist'):
-        assert 'Early Bird Plan' in (output / 'en-US' / page / 'index.html').read_text()
-        assert translated_plan_name in (output / 'fr' / page / 'index.html').read_text()
+        for lang, price in [('en-US', '$6'), ('fr', '6\xa0€'), ('ja', '￥900')]:
+            html = (output / lang / page / 'index.html').read_text()
+            card = BeautifulSoup(html, 'html.parser').select_one('.subscription-callout')
+            assert card.h3.get_text() == (translated_plan_name if lang == 'fr' else 'Early Bird Plan')
+            assert card.select_one('h4 b').get_text() == price
     assert 'FR_PAID_PLAN' in (output / 'fr/index.html').read_text()
 
 

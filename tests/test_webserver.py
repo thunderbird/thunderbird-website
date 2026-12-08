@@ -99,6 +99,7 @@ TEST_CASES = [
     ("tb.pro", "/fr/terms/", 302, "/en-US/terms"),
     ("tb.pro", "/it/privacy/", 302, "/en-US/privacy"),
     ("tb.pro", "/es-ES/send/?ref=test", 200, None),
+    ("tb.pro", "/es-MX/send/?ref=test", 302, "/en-US/send/?ref=test"),
     ("tb.pro", "/hi-IN/send/?ref=test", 302, "/en-US/send/?ref=test"),
     ("tb.pro", "/waitlist", 302, "/en-US/waitlist"),
 
@@ -164,6 +165,8 @@ LOCALE_TESTS = [
     ("tb.pro", "/technical", "de-AT", "/de/technical"),
     ("stage.tb.pro", "/appointment", "es, it;q=0.8", "/es-ES/appointment"),
     ("tb.pro", "/send", "es", "/es-ES/send"),
+    ("tb.pro", "/send", "ro, bg;q=0.8", "/bg/send"),
+    ("tb.pro", "/send", "pl", "/en-US/send"),
     ("tb.pro", "/privacy", "en-US", "/en-US/privacy"),
     ("tb.pro", "/privacy", "fr", "/en-US/privacy"),
     ("tb.pro", "/privacy", "ja", "/en-US/privacy"),
