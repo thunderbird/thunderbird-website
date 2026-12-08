@@ -98,7 +98,8 @@ TEST_CASES = [
     ("tb.pro", "/fr/terms", 302, "/en-US/terms"),
     ("tb.pro", "/fr/terms/", 302, "/en-US/terms"),
     ("tb.pro", "/it/privacy/", 302, "/en-US/privacy"),
-    ("tb.pro", "/es-ES/send/?ref=test", 302, "/en-US/send/?ref=test"),
+    ("tb.pro", "/es-ES/send/?ref=test", 200, None),
+    ("tb.pro", "/hi-IN/send/?ref=test", 302, "/en-US/send/?ref=test"),
     ("tb.pro", "/waitlist", 302, "/en-US/waitlist"),
 
     # thundermail.com - redirects to tb.pro, keeping the path and query string
@@ -161,8 +162,8 @@ LOCALE_TESTS = [
     ("tb.pro", "/waitlist?email=test%40example.com", "fr", "/fr/waitlist?email=test%40example.com"),
     ("tb.pro", "/waitlist", "ja", "/ja/waitlist"),
     ("tb.pro", "/technical", "de-AT", "/de/technical"),
-    ("stage.tb.pro", "/appointment", "es, it;q=0.8", "/it/appointment"),
-    ("tb.pro", "/send", "es", "/en-US/send"),
+    ("stage.tb.pro", "/appointment", "es, it;q=0.8", "/es-ES/appointment"),
+    ("tb.pro", "/send", "es", "/es-ES/send"),
     ("tb.pro", "/privacy", "en-US", "/en-US/privacy"),
     ("tb.pro", "/privacy", "fr", "/en-US/privacy"),
     ("tb.pro", "/privacy", "ja", "/en-US/privacy"),

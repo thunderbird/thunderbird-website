@@ -27,7 +27,6 @@ LANGUAGES_BIDI = ('he', 'ar', 'fa', 'ur')
 # Default main site language.
 LANGUAGE_CODE = 'en-US'
 
-TBPRO_LANGUAGES = ('en-US', 'de', 'fr', 'it', 'ja')
 TBPRO_LEGAL_PAGES = {'privacy': 'tbpro.privacy', 'terms': 'tbpro.terms'}
 
 # Fundraise Up's supported languages
