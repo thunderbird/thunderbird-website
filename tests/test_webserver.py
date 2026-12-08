@@ -51,12 +51,14 @@ def get(path: str, host: str, accept_language: str = "en-US") -> requests.Respon
 TEST_CASES = [
     # www.thunderbird.net - 200 responses
     ("www.thunderbird.net", "/en-US/", 200, None),
+    ("www.thunderbird.net", "/ia/download/beta/", 200, None),
 
     # www.thunderbird.net - redirects
     ("www.thunderbird.net", "/media/caldata/CroatiaHolidays.ics", 302, "/media/caldata/autogen/CroatiaHolidays.ics"),
     ("www.thunderbird.net", "/ja-JP-mac/", 302, "/ja/"),
     ("www.thunderbird.net", "/get-involved/", 302, "/participate/"),
     ("www.thunderbird.net", "/bn-BD/", 302, "/bn/"),
+    ("www.thunderbird.net", "/bn/donate/?utm_source=test", 302, "/en-US/donate/?utm_source=test"),
     ("www.thunderbird.net", "/thunderbird/system-requirements/", 302, "/system-requirements/"),
     ("www.thunderbird.net", "/thunderbird/notes/", 302, "/notes/"),
     ("www.thunderbird.net", "/features/", 302, "www.thunderbird.net/"),
@@ -64,6 +66,7 @@ TEST_CASES = [
     # start.thunderbird.net
     ("start.thunderbird.net", "/", 302, "/en-US/release/"),
     ("start.thunderbird.net", "/ja-JP-mac/", 302, "/ja/"),
+    ("start.thunderbird.net", "/en-ZA/release/", 302, "/en-US/release/"),
 
     # updates.thunderbird.net
     ("updates.thunderbird.net", "/en-US/thunderbird/128.0/dec24/", 200, None),
@@ -147,6 +150,7 @@ def test_redirects_use_https(host: str, path: str, expected_status: int, expecte
 LOCALE_TESTS = [
     ("www.thunderbird.net", "/", "en-US", "/en-US/"),
     ("www.thunderbird.net", "/", "fr", "/fr/"),
+    ("www.thunderbird.net", "/", "ia", "/ia/"),
     ("www.thunderbird.net", "/", "ja", "/ja/"),
     # tb.pro doesn't have translations for all strings yet, so it always
     # redirects to en-US regardless of Accept-Language.
