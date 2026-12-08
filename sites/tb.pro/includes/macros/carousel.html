@@ -15,7 +15,7 @@
 {% endmacro %}
 
 {% macro carousel_footer() -%}
-<div class="testimonials-progress" data-label="{{ _('Go to testimonial %(number)s')|e }}"></div>
+<div class="testimonials-progress"></div>
 <script>
   (function () {
     const SLIDE_INTERVAL_MS = 8000;
@@ -88,7 +88,7 @@
       testimonials.forEach((_, index) => {
         const dot = document.createElement('button');
         dot.classList.add('progress-dot');
-        dot.setAttribute('aria-label', progressContainer.dataset.label.replace('%(number)s', index + 1));
+        dot.setAttribute('aria-label', `Go to testimonial ${index + 1}`);
 
         if (index === 0) {
           dot.classList.add('active');
