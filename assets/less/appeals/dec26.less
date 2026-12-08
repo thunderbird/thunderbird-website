@@ -123,4 +123,134 @@
       padding: 7rem 3rem 3rem;
     }
   }
+
+  // ==========================================
+  // dec26-1a only (not dec26-1b): donate button
+  // and card width as in dec26-1c (dec25-1.less).
+  // ==========================================
+
+  .appeal-background-dec26-1a ~ #appeal-header {
+    @media (min-width: @xs) and (max-width: (@md - 0.0625rem)) {
+      padding-block-end: 5.3125rem; // 3.875rem + 1.4375rem (23px)
+    }
+
+    @media (min-width: @md) and (max-width: (@lg - 0.0625rem)) {
+      padding-block-end: 5.75rem; // 3.875rem + 1.875rem (30px)
+    }
+  }
+
+  .appeal-background-dec26-1a ~ .letter-container {
+    max-width: 23.8125rem; // 381px
+    align-self: flex-start;
+
+    @media (max-width: (@lg - 0.0625rem)) {
+      margin-inline-start: 1.25rem;
+    }
+
+    @media (min-width: @xs) and (max-width: (@lg - 0.0625rem)) {
+      margin-inline-start: 2.25rem;
+    }
+
+    @media (min-width: @xs) and (max-width: (@sm - 0.0625rem)) {
+      padding-inline: 1.25rem;
+      padding-block: 5rem 2rem;
+    }
+
+    @media (min-width: @sm) {
+      max-width: 34.625rem; // 554px
+      padding-inline: 2.875rem; // (34.625rem - 28.875rem) / 2
+    }
+
+    @media (max-width: (@xs - 0.0625rem)) {
+      padding-block-start: 5.4375rem; // 4rem + 1.4375rem (23px)
+    }
+  }
+
+  // Undo the nov26 button tweaks.
+  .appeal-background-dec26-1a ~ .letter-container #donate-button-container {
+    filter: none;
+    width: 100%; // as wide as the card on mobile
+    max-width: 29.375rem;
+
+    &:hover #donate-banner-right {
+      -webkit-text-stroke: 0;
+    }
+
+    .donate-banner {
+      margin: 0 auto;
+      max-width: 28.875rem;
+      min-height: 7.6875rem;
+
+      #decoration {
+        left: -85px;
+        transform: rotate(-54deg);
+
+        @media (min-width: @md) {
+          left: 25px;
+        }
+      }
+
+      &::after {
+        left: -263px;
+        transform: rotate(36deg);
+
+        @media (min-width: @md) {
+          left: -163px;
+        }
+      }
+
+      &:hover {
+        #donate-banner-left {
+          padding: 0.5rem 1.5rem;
+        }
+
+        &::after {
+          transform: scale(3);
+        }
+      }
+    }
+
+    #donate-banner-left {
+      flex: 1;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 0.5rem 1.5rem;
+
+      b {
+        font-size: 1.5rem;
+        font-weight: 600;
+        letter-spacing: 2.21px;
+      }
+
+      @media (min-width: @md) {
+        font-size: 1.5rem;
+
+        b {
+          font-size: 2.5rem;
+        }
+      }
+    }
+
+    #donate-banner-right {
+      display: block;
+      color: #7F1D1D;
+      font-weight: 400;
+      padding: 1.0625rem 0.75rem;
+      padding-inline-start: 0.1875rem;
+      text-shadow: 0 2px 0 #ffecea,
+                   0 -2px 0 #ffecea,
+                   2px 0 0 #ffecea,
+                   -2px 0 0 #ffecea,
+                   2px 2px 0 #ffecea,
+                   -2px -2px 0 #ffecea,
+                   2px -2px 0 #ffecea,
+                   -2px 2px 0 #ffecea;
+
+      b {
+        display: block;
+        font-weight: 600;
+      }
+    }
+  }
 }
