@@ -846,6 +846,11 @@ section#power-tools {
             grid-template-rows: 1fr;
 
         }
+
+        @media (min-width: @lg) {
+            // Give Firefox a definite width when sizing the row from the cards' aspect ratio.
+            width: 100%;
+        }
     }
 
 
