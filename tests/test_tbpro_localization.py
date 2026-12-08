@@ -29,7 +29,8 @@ def test_plan_renders_in_each_pages_language(tmp_path, monkeypatch):
     mo.parent.mkdir(parents=True)
     catalog = polib.POFile()
     catalog.metadata = {'Content-Type': 'text/plain; charset=UTF-8'}
-    catalog.append(polib.POEntry(msgid='Early Bird Plan', msgstr='Forfait de test'))
+    translated_plan_name = 'FR_TEST_PLAN_NAME'
+    catalog.append(polib.POEntry(msgid='Early Bird Plan', msgstr=translated_plan_name))
     catalog.save_as_mofile(str(mo))
     monkeypatch.setattr(settings, 'LOCALE_PATH', str(locale_dir))
 
@@ -40,4 +41,4 @@ def test_plan_renders_in_each_pages_language(tmp_path, monkeypatch):
     site.build_tbpro()
     for page in ('', 'appointment', 'send', 'waitlist'):
         assert 'Early Bird Plan' in (output / 'en-US' / page / 'index.html').read_text()
-        assert 'Forfait de test' in (output / 'fr' / page / 'index.html').read_text()
+        assert translated_plan_name in (output / 'fr' / page / 'index.html').read_text()
