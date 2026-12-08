@@ -27,6 +27,9 @@ LANGUAGES_BIDI = ('he', 'ar', 'fa', 'ur')
 # Default main site language.
 LANGUAGE_CODE = 'en-US'
 
+TBPRO_LANGUAGES = ('en-US', 'de', 'fr', 'it', 'ja')
+TBPRO_LEGAL_PAGES = {'privacy': 'tbpro.privacy', 'terms': 'tbpro.terms'}
+
 # Fundraise Up's supported languages
 FRU_LANGUAGES = {
     'da': 'da',
@@ -89,6 +92,7 @@ CANONICAL_LOCALES = {
 }
 
 ENUS_ONLY = [
+    *TBPRO_LEGAL_PAGES.values(),
     # Atom feed is only generated on en-US
     'thunderbird.releases.atom',
     'thunderbird.privacy'
@@ -519,13 +523,9 @@ TBPRO_CSS = {
 TBPRO_JS = {
 }
 
-# Thunderbird Pro subscription plan - Single source of truth for all pages
+# Thunderbird Pro subscription price and limits used by the shared plan template.
 TBPRO_DEFAULT_PLAN = {
-    'name': 'Early Bird Plan',
-    'description': 'Our initial offering, ideal for most users',
     'price': '6',
-    'period': 'per month,<br>paid annually',
-    'cta_label': 'Join Waitlist',
     'mail_storage': '30',  # GB
     'send_storage': '60',  # GB
     'num_domains': '3',

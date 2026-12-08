@@ -1,0 +1,43 @@
+import subprocess
+import sys
+from pathlib import Path
+
+import polib
+
+
+def test_tbpro_catalog_excludes_legal_text(tmp_path):
+    config = Path(__file__).resolve().parents[1] / 'babel.cfg'
+    site = tmp_path / 'sites' / 'tb.pro'
+    for relative_path in ('index.html', 'terms/index.html', 'privacy/index.html',
+                          'includes/legal/terms.html', 'includes/legal/privacy.html'):
+        template = site / relative_path
+        template.parent.mkdir(parents=True, exist_ok=True)
+        template.write_text("{{ _('" + relative_path + "') }}", encoding='utf-8')
+
+    pot = tmp_path / 'messages.pot'
+    subprocess.run([sys.executable, '-m', 'babel.messages.frontend', 'extract',
+                    '-F', str(config), '-o', str(pot), str(tmp_path)], check=True)
+    assert [entry.msgid for entry in polib.pofile(str(pot))] == ['index.html']
+
+
+def test_plan_renders_in_each_pages_language(tmp_path, monkeypatch):
+    from builder import Site
+    import settings
+
+    locale_dir = tmp_path / 'locale'
+    mo = locale_dir / 'fr' / 'LC_MESSAGES' / 'messages.mo'
+    mo.parent.mkdir(parents=True)
+    catalog = polib.POFile()
+    catalog.metadata = {'Content-Type': 'text/plain; charset=UTF-8'}
+    catalog.append(polib.POEntry(msgid='Early Bird Plan', msgstr='Forfait de test'))
+    catalog.save_as_mofile(str(mo))
+    monkeypatch.setattr(settings, 'LOCALE_PATH', str(locale_dir))
+
+    output = tmp_path / 'tb.pro'
+    site = Site(('en-US', 'fr'), settings.TBPRO_PATH, str(output), {},
+                data={'default_plan': settings.TBPRO_DEFAULT_PLAN}, extra_searchpaths=[settings.COMMON_SEARCHPATH])
+    monkeypatch.setattr(site, 'build_assets', lambda: None)
+    site.build_tbpro()
+    for page in ('', 'appointment', 'send', 'waitlist'):
+        assert 'Early Bird Plan' in (output / 'en-US' / page / 'index.html').read_text()
+        assert 'Forfait de test' in (output / 'fr' / page / 'index.html').read_text()

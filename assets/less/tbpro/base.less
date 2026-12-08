@@ -13,6 +13,21 @@
 @import "../common/tab-navigation-bar.less";
 @import "../common/common-footer.less";
 
+#tbpro-languages {
+    padding-block-start: @space-24;
+    color: var(--text-icon-base);
+
+    summary { cursor: pointer; }
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: @space-18;
+        padding: 0;
+        list-style: none;
+    }
+    a:hover, a:focus-visible, a[aria-current] { text-decoration: underline; }
+}
+
 // ------------------------------------------------------------
 // border-box, everywhere
 // ------------------------------------------------------------

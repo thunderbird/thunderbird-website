@@ -306,10 +306,13 @@ class Site(object):
         mode = 'w'
         if os.path.isfile(htpath):
             mode = 'a'
-        retired_locales = '|'.join(settings.RETIRED_WEBSITE_LOCALES)
+        retired_locales = set(settings.RETIRED_WEBSITE_LOCALES)
+        if self.searchpath == settings.TBPRO_PATH:
+            retired_locales.update(set(settings.PROD_LANGUAGES) - set(self.languages))
+        retired_pattern = '|'.join(sorted(retired_locales))
         with open(htpath, mode) as f:
             f.write('RewriteEngine On\nRewriteRule ^favicon.ico$ {path}\n'.format(path=settings.FAVICON_PATH))
-            f.write(f'RewriteRule ^(?:{retired_locales})(?:/(.*))?$ /{settings.LANGUAGE_CODE}/$1 [R=302,L]\n')
+            f.write(f'RewriteRule ^(?:{retired_pattern})(?:/(.*))?$ /{settings.LANGUAGE_CODE}/$1 [R=302,L]\n')
 
     def _copy_apple_pay_domain_verification(self):
         """Copies over FRU's merchantid to `self.renderpath/.well-known` for Apple Pay domain verification purposes"""
@@ -562,7 +565,7 @@ class Site(object):
             if not self.dev_mode:
                 raise
 
-    def render(self):
+    def render(self, excluded_templates=()):
         """
         Iterate through the templates loaded into Jinja2 and build them, including any needed directories.
         If '_' or 'includes' are in front of a template or folder they will be skipped by this method.
@@ -571,7 +574,8 @@ class Site(object):
         for template in self._env.list_templates():
             filename = os.path.basename(template)
             # Ignore non-html files, or any path that starts with `_` or `includes`.
-            if not filename.endswith('.html') or template.startswith("_") or template.startswith("includes"):
+            if (not filename.endswith('.html') or template.startswith(("_", "includes"))
+                    or template in excluded_templates):
                 continue
 
             filepath = os.path.join(self.outpath, template)
@@ -633,14 +637,26 @@ class Site(object):
     def build_tbpro(self):
         """Build the tbpro pages for all `languages`."""
         delete_contents(self.renderpath)
-        self._env.globals.update(self.data)
+        self._env.globals.update(self.data, tbpro_languages=self.languages)
 
+        legal_templates = {f'{page}/index.html' for page in settings.TBPRO_LEGAL_PAGES}
+        redirect_rules = []
         for lang in self.languages:
             logger.info("Building pages for {lang}...".format(lang=lang))
             self._switch_lang(lang)
-            self.render()
-            write_site_htaccess(self.renderpath, self.lang, self.site, settings.TBPRO_REDIRECTS, redirect_request=True)
+            redirects = settings.TBPRO_REDIRECTS.copy()
+            if lang == settings.LANGUAGE_CODE:
+                self.render()
+            else:
+                self.render(excluded_templates=legal_templates)
+                redirects.update(settings.TBPRO_LEGAL_PAGES)
+            for page, target in redirects.items():
+                url = helper.url({'LANG': lang, 'SITE': self.site}, target)
+                redirect_rules.append(f'RewriteRule ^{lang}/{page}(?:/.*)?$ {url} [R=302,L]\n')
         self.build_assets()
+        # Match both URL forms before Apache can redirect to a trailing slash.
+        with open(os.path.join(self.renderpath, '.htaccess'), 'a') as htaccess:
+            htaccess.writelines(redirect_rules)
 
     def build_roadmaps(self):
         """Build the roadmaps.thunderbird.net pages for all `languages`."""
@@ -696,6 +712,8 @@ class UpdateHandler(FileSystemEventHandler):
             self.builder.build_startpage()
         elif self.builder.searchpath == settings.UPDATES_PATH:
             self.builder.build_updates()
+        elif self.builder.searchpath == settings.TBPRO_PATH:
+            self.builder.build_tbpro()
         else:
             # Reduce build time by ignoring release notes when unnecessary.
             if 'includes' in event.src_path:

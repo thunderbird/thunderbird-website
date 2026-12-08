@@ -18,5 +18,29 @@
     </div>
   </div>
 
+  {% if tbpro_languages|length > 1 and canonical_path.strip('/') not in settings.TBPRO_LEGAL_PAGES %}
+  <nav class="primary-block" id="tbpro-languages" aria-label="{{ _('Page language')|e }}">
+    <details>
+      <summary>{{ (_('Page language: %(language)s') % {'language': translations[LANG]})|e }}</summary>
+      <ul>
+        {% for code in tbpro_languages %}
+        <li><a href="/{{ code }}{{ canonical_path.rstrip('/') }}/" lang="{{ code }}"
+               hreflang="{{ code }}"{% if code == LANG %} aria-current="page"{% endif %}>{{ translations[code]|e }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+  </nav>
+  <script>
+    function updateLanguageLinks() {
+      for (const link of document.querySelectorAll('#tbpro-languages a')) {
+        link.search = window.location.search;
+        link.hash = window.location.hash;
+      }
+    }
+    updateLanguageLinks();
+    window.addEventListener('hashchange', updateLanguageLinks);
+  </script>
+  {% endif %}
+
   {% include 'includes/base/custom-moz-footer-block.html' %}
 </footer>

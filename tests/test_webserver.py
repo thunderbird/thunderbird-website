@@ -94,6 +94,11 @@ TEST_CASES = [
     ("tb.pro", "/send", 302, "/en-US/send"),
     ("tb.pro", "/thundermail", 302, "/en-US/thundermail"),
     ("tb.pro", "/en-US/thundermail", 302, "/en-US/"),
+    ("tb.pro", "/fr/thundermail", 302, "/fr/"),
+    ("tb.pro", "/fr/terms", 302, "/en-US/terms"),
+    ("tb.pro", "/fr/terms/", 302, "/en-US/terms"),
+    ("tb.pro", "/it/privacy/", 302, "/en-US/privacy"),
+    ("tb.pro", "/es-ES/send/?ref=test", 302, "/en-US/send/?ref=test"),
     ("tb.pro", "/waitlist", 302, "/en-US/waitlist"),
 
     # thundermail.com - redirects to tb.pro, keeping the path and query string
@@ -152,11 +157,12 @@ LOCALE_TESTS = [
     ("www.thunderbird.net", "/", "fr", "/fr/"),
     ("www.thunderbird.net", "/", "ia", "/ia/"),
     ("www.thunderbird.net", "/", "ja", "/ja/"),
-    # tb.pro doesn't have translations for all strings yet, so it always
-    # redirects to en-US regardless of Accept-Language.
     ("tb.pro", "/waitlist", "en-US", "/en-US/waitlist"),
-    ("tb.pro", "/waitlist", "fr", "/en-US/waitlist"),
-    ("tb.pro", "/waitlist", "ja", "/en-US/waitlist"),
+    ("tb.pro", "/waitlist?email=test%40example.com", "fr", "/fr/waitlist?email=test%40example.com"),
+    ("tb.pro", "/waitlist", "ja", "/ja/waitlist"),
+    ("tb.pro", "/technical", "de-AT", "/de/technical"),
+    ("stage.tb.pro", "/appointment", "es, it;q=0.8", "/it/appointment"),
+    ("tb.pro", "/send", "es", "/en-US/send"),
     ("tb.pro", "/privacy", "en-US", "/en-US/privacy"),
     ("tb.pro", "/privacy", "fr", "/en-US/privacy"),
     ("tb.pro", "/privacy", "ja", "/en-US/privacy"),

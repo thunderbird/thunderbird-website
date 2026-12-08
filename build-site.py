@@ -174,7 +174,8 @@ def build_tbpro():
         'current_year': date.today().year,
         'default_plan': settings.TBPRO_DEFAULT_PLAN,
     }
-    site = builder.Site(languages, settings.TBPRO_PATH, settings.TBPRO_RENDERPATH,
+    tbpro_languages = [settings.LANGUAGE_CODE] if args.enus else settings.TBPRO_LANGUAGES
+    site = builder.Site(tbpro_languages, settings.TBPRO_PATH, settings.TBPRO_RENDERPATH,
                        settings.TBPRO_CSS, js_bundles=settings.TBPRO_JS,
                        data=context, debug=args.debug, dev_mode=args.watch,
                        extra_searchpaths=[settings.COMMON_SEARCHPATH])

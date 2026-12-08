@@ -83,14 +83,14 @@
     {{ _('Get Thundermail, Appointment, and Send in one simple subscription. You’ll love the confidence, ease, and security these services add to Thunderbird. Thank you for supporting freedom.') }}
   </p>
 </div>
-{% from 'includes/macros/subscription-plan.html' import subscription_plan %}
-{{ subscription_plan(_(default_plan.name), _(default_plan.description), default_plan.price, _(default_plan.period), _(default_plan.cta_label), url('tbpro.waitlist'), default_plan.mail_storage, default_plan.send_storage, default_plan.num_domains, default_plan.num_inboxes, default_plan.num_email_addresses) }}
+{% from 'includes/macros/subscription-plan.html' import subscription_plan with context %}
+{{ subscription_plan(default_plan, url('tbpro.waitlist')) }}
 {% endblock %}
 
 
 {% block faq %}
 <section id="faq" class="primary-block">
-  <header>For the nerds:</header>
+  <header>{{ _('For the nerds:') }}</header>
   <div class="faq-item-list">
     <details class="faq-item">
       <summary class="faq-question">
@@ -156,7 +156,7 @@
 
 {% block power_tools %}
 <section id="power-tools" class="primary-block">
-  <header>Email Power Tools</header>
+  <header>{{ _('Email Power Tools') }}</header>
 
   <div class="feature-cards">
     <a href="{{ url('tbpro.appointment') }}" class="feature-card feature-card-2">

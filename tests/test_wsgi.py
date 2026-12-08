@@ -1,12 +1,25 @@
 from typing import List
 
 import pytest
+from webob import Request
 
 import settings
 import wsgi
 
 
 class TestWSGI:
+    @pytest.mark.parametrize('host', ['TB.PRO', 'preview.tb.pro'])
+    def test_tbpro_host_fallback(self, host):
+        request = Request.blank('/privacy', headers={'Host': host, 'Accept-Language': 'fr'})
+        assert request.get_response(wsgi.application).location.endswith('/en-US/privacy')
+
+    def test_tbpro_preview_negotiates_only_published_languages(self):
+        request = Request.blank('/waitlist?ref=test', headers={'Accept-Language': 'es, it-CH;q=0.8'})
+        request.environ['mod_wsgi.process_group'] = 'tb.pro'
+        response = request.get_response(wsgi.application)
+        assert response.location.endswith('/it/waitlist?ref=test')
+        assert wsgi.get_best_language('fr;q=0', settings.TBPRO_LANGUAGES) == 'en-US'
+
     def test_get_language_map(self):
         """Test get_language_map to ensure it returns as expected, and does not product a TypeError"""
         try:
