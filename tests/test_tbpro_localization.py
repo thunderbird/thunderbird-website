@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import polib
+from bs4 import BeautifulSoup
 
 
 def test_tbpro_catalog_excludes_legal_text(tmp_path):
@@ -45,3 +46,21 @@ def test_plan_renders_in_each_pages_language(tmp_path, monkeypatch):
         assert 'Early Bird Plan' in (output / 'en-US' / page / 'index.html').read_text()
         assert translated_plan_name in (output / 'fr' / page / 'index.html').read_text()
     assert 'FR_PAID_PLAN' in (output / 'fr/index.html').read_text()
+
+
+def test_language_dropdown_only_offers_published_locales(tmp_path, monkeypatch):
+    from builder import Site
+    import settings
+
+    output = tmp_path / 'tb.pro'
+    site = Site(('en-US', 'fr'), settings.TBPRO_PATH, str(output), {},
+                data={'default_plan': settings.TBPRO_DEFAULT_PLAN}, extra_searchpaths=[settings.COMMON_SEARCHPATH])
+    monkeypatch.setattr(site, 'build_assets', lambda: None)
+    site.build_tbpro()
+
+    for lang in site.languages:
+        page = BeautifulSoup((output / lang / 'appointment/index.html').read_text(), 'html.parser')
+        assert [option['value'] for option in page.select('#page-language-select option')] == ['en-US', 'fr']
+        assert page.select_one('#page-language-select option[selected]')['value'] == lang
+    for legal_page in settings.TBPRO_LEGAL_PAGES:
+        assert 'id="page-language-select"' not in (output / 'en-US' / legal_page / 'index.html').read_text()

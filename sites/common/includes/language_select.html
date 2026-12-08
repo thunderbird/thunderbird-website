@@ -1,0 +1,12 @@
+{# This Source Code Form is subject to the terms of the Mozilla Public
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/. -#}
+
+{% macro language_select(codes) -%}
+  <select id="page-language-select" name="lang" dir="ltr" class="form-select">
+    {% for code in codes|sort -%}
+      {# Native names may include entities such as "Português (do&nbsp;Brasil)" (Bug 861149). #}
+      <option lang="{{ code }}" value="{{ code }}"{% if code == LANG %} selected{% endif %}>{{ translations[code]|safe|replace('English (US)', 'English') }}</option>
+    {% endfor %}
+  </select>
+{%- endmacro %}
