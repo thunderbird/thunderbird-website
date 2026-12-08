@@ -1,7 +1,5 @@
 """Unit tests for Paddle pricing configuration, preview parsing, HTTP fetch, and fallback."""
 
-import logging
-import os
 from unittest import mock
 
 import pytest
@@ -25,7 +23,7 @@ from paddle_pricing import (
     paddle_api_base_url,
     parse_config,
     read_api_key,
-    resolve_monthly_price,
+    resolve_monthly_prices,
 )
 
 PRICE_ID = 'pri_01tbpropriceid000000000001'
@@ -95,7 +93,6 @@ def preview_payload(
 
 API_KEY = 'super-secret-key'
 MISSING_SECRET = '/definitely/missing/paddle_api_key'
-FALLBACK_PRICE = '$6'
 
 
 def configured_environ(required='0'):
@@ -103,7 +100,6 @@ def configured_environ(required='0'):
         'PADDLE_API_KEY': API_KEY,
         'PADDLE_ENV': 'sandbox',
         'TBPRO_PADDLE_PRICE_ID': PRICE_ID,
-        'TBPRO_PADDLE_COUNTRY': 'US',
         'TBPRO_PADDLE_REQUIRED': required,
     }
 
@@ -113,7 +109,6 @@ def configured_config(environment='sandbox'):
         api_key=API_KEY,
         environment=environment,
         price_id=PRICE_ID,
-        country='US',
         required=True,
     )
 
@@ -149,7 +144,6 @@ class TestParseConfig:
                 'PADDLE_API_KEY': 'pdl_sdbx_test',
                 'PADDLE_ENV': 'live',
                 'TBPRO_PADDLE_PRICE_ID': PRICE_ID,
-                'TBPRO_PADDLE_COUNTRY': 'US',
             }, secret_path='/definitely/missing/paddle_api_key')
 
     def test_fully_configured_from_environ(self):
@@ -157,7 +151,6 @@ class TestParseConfig:
             'PADDLE_API_KEY': 'pdl_sdbx_test',
             'PADDLE_ENV': 'sandbox',
             'TBPRO_PADDLE_PRICE_ID': PRICE_ID,
-            'TBPRO_PADDLE_COUNTRY': 'US',
             'TBPRO_PADDLE_REQUIRED': '1',
         }, secret_path='/definitely/missing/paddle_api_key')
         assert config.is_configured is True
@@ -165,14 +158,12 @@ class TestParseConfig:
         assert config.api_key == 'pdl_sdbx_test'
         assert config.environment == 'sandbox'
         assert config.price_id == PRICE_ID
-        assert config.country == 'US'
 
     def test_fully_configured_production(self):
         config = parse_config({
             'PADDLE_API_KEY': 'pdl_live_test',
             'PADDLE_ENV': 'production',
             'TBPRO_PADDLE_PRICE_ID': PRICE_ID,
-            'TBPRO_PADDLE_COUNTRY': 'US',
             'TBPRO_PADDLE_REQUIRED': '1',
         }, secret_path='/definitely/missing/paddle_api_key')
         assert config.is_configured is True
@@ -184,7 +175,6 @@ class TestParseConfig:
             'PADDLE_API_KEY': 'pdl_sdbx_test',
             'PADDLE_ENV': 'sandbox',
             'TBPRO_PADDLE_PRICE_ID': PRICE_ID,
-            'TBPRO_PADDLE_COUNTRY': 'US',
             'TBPRO_PADDLE_REQUIRED': '0',
         }, secret_path='/definitely/missing/paddle_api_key')
         assert config.required is False
@@ -195,7 +185,6 @@ class TestParseConfig:
                 'PADDLE_API_KEY': 'pdl_sdbx_test',
                 'PADDLE_ENV': 'sandbox',
                 'TBPRO_PADDLE_PRICE_ID': PRICE_ID,
-                'TBPRO_PADDLE_COUNTRY': 'US',
                 'TBPRO_PADDLE_REQUIRED': 'required',
             }, secret_path='/definitely/missing/paddle_api_key')
 
@@ -204,7 +193,6 @@ class TestParseConfig:
             'PADDLE_API_KEY': 'super-secret-key',
             'PADDLE_ENV': 'production',
             'TBPRO_PADDLE_PRICE_ID': PRICE_ID,
-            'TBPRO_PADDLE_COUNTRY': 'US',
         }, secret_path='/definitely/missing/paddle_api_key')
         rendered = repr(config)
         assert 'super-secret-key' not in rendered
@@ -367,6 +355,10 @@ class TestFormattedPriceFromPreview:
             formatted_price_from_preview(payload, PRICE_ID)
 
 
+def fetch_us_price(config):
+    return fetch_monthly_price(config, 'US', 'USD', 'en-US')
+
+
 class TestFetchMonthlyPrice:
     def _assert_request(self, mock_post, base_url):
         mock_post.assert_called()
@@ -378,12 +370,13 @@ class TestFetchMonthlyPrice:
         assert kwargs['json'] == {
             'items': [{'price_id': PRICE_ID, 'quantity': 1}],
             'address': {'country_code': 'US'},
+            'currency_code': 'USD',
         }
 
     def test_sandbox_url_headers_body_and_timeout(self):
         mock_post = mock.Mock(return_value=fake_response(payload=preview_payload()))
         with mock.patch('paddle_pricing.requests.post', mock_post):
-            price = fetch_monthly_price(configured_config('sandbox'))
+            price = fetch_us_price(configured_config('sandbox'))
         assert price == '$6'
         assert mock_post.call_count == 1
         self._assert_request(mock_post, PADDLE_SANDBOX_API_BASE)
@@ -391,7 +384,7 @@ class TestFetchMonthlyPrice:
     def test_production_url(self):
         mock_post = mock.Mock(return_value=fake_response(payload=preview_payload()))
         with mock.patch('paddle_pricing.requests.post', mock_post):
-            price = fetch_monthly_price(configured_config('production'))
+            price = fetch_us_price(configured_config('production'))
         assert price == '$6'
         self._assert_request(mock_post, PADDLE_PRODUCTION_API_BASE)
 
@@ -400,17 +393,16 @@ class TestFetchMonthlyPrice:
             return_value=fake_response(payload=preview_payload(extra_first=True))
         )
         with mock.patch('paddle_pricing.requests.post', mock_post):
-            assert fetch_monthly_price(configured_config()) == '$6'
+            assert fetch_us_price(configured_config()) == '$6'
 
     def test_unconfigured_config_makes_no_request(self):
         mock_post = mock.Mock()
         with mock.patch('paddle_pricing.requests.post', mock_post):
             with pytest.raises(PaddlePricingError, match='not fully configured'):
-                fetch_monthly_price(PaddlePricingConfig(
+                fetch_us_price(PaddlePricingConfig(
                     api_key=None,
                     environment=None,
                     price_id=None,
-                    country=None,
                     required=False,
                 ))
         mock_post.assert_not_called()
@@ -424,7 +416,7 @@ class TestFetchMonthlyPrice:
         with mock.patch('paddle_pricing.time.sleep') as mock_sleep:
             with mock.patch('paddle_pricing.requests.post', mock_post):
                 with pytest.raises(PaddlePricingError, match='HTTP 400') as exc_info:
-                    fetch_monthly_price(configured_config())
+                    fetch_us_price(configured_config())
         assert mock_post.call_count == 1
         mock_sleep.assert_not_called()
         assert 'request_id=req-400' in str(exc_info.value)
@@ -442,7 +434,7 @@ class TestFetchMonthlyPrice:
         ])
         with mock.patch('paddle_pricing.time.sleep') as mock_sleep:
             with mock.patch('paddle_pricing.requests.post', mock_post):
-                assert fetch_monthly_price(configured_config()) == '$6'
+                assert fetch_us_price(configured_config()) == '$6'
         assert mock_post.call_count == 2
         mock_sleep.assert_called_once_with(retry_after)
 
@@ -455,7 +447,7 @@ class TestFetchMonthlyPrice:
         with mock.patch('paddle_pricing.time.sleep') as mock_sleep:
             with mock.patch('paddle_pricing.requests.post', mock_post):
                 with pytest.raises(PaddlePricingError, match='HTTP 429') as exc_info:
-                    fetch_monthly_price(configured_config())
+                    fetch_us_price(configured_config())
         assert mock_post.call_count == 1
         mock_sleep.assert_not_called()
         assert 'request_id=req-429-long' in str(exc_info.value)
@@ -480,7 +472,7 @@ class TestFetchMonthlyPrice:
         ])
         with mock.patch('paddle_pricing.time.sleep') as mock_sleep:
             with mock.patch('paddle_pricing.requests.post', mock_post):
-                assert fetch_monthly_price(configured_config()) == '$6'
+                assert fetch_us_price(configured_config()) == '$6'
         mock_sleep.assert_called_once_with(PADDLE_RETRY_DELAY_SECONDS)
 
     def test_http_500_is_retried_then_succeeds(self):
@@ -490,7 +482,7 @@ class TestFetchMonthlyPrice:
         ])
         with mock.patch('paddle_pricing.time.sleep') as mock_sleep:
             with mock.patch('paddle_pricing.requests.post', mock_post):
-                assert fetch_monthly_price(configured_config()) == '$6'
+                assert fetch_us_price(configured_config()) == '$6'
         assert mock_post.call_count == 2
         mock_sleep.assert_called_once_with(PADDLE_RETRY_DELAY_SECONDS)
 
@@ -499,7 +491,7 @@ class TestFetchMonthlyPrice:
         with mock.patch('paddle_pricing.time.sleep') as mock_sleep:
             with mock.patch('paddle_pricing.requests.post', mock_post):
                 with pytest.raises(PaddlePricingError, match='timed out') as exc_info:
-                    fetch_monthly_price(configured_config())
+                    fetch_us_price(configured_config())
         assert mock_post.call_count == PADDLE_MAX_ATTEMPTS
         assert mock_sleep.call_args_list == [
             mock.call(PADDLE_RETRY_DELAY_SECONDS),
@@ -512,7 +504,7 @@ class TestFetchMonthlyPrice:
         with mock.patch('paddle_pricing.time.sleep') as mock_sleep:
             with mock.patch('paddle_pricing.requests.post', mock_post):
                 with pytest.raises(PaddlePricingError, match='connection failed') as exc_info:
-                    fetch_monthly_price(configured_config())
+                    fetch_us_price(configured_config())
         assert mock_post.call_count == PADDLE_MAX_ATTEMPTS
         assert mock_sleep.call_args_list == [
             mock.call(PADDLE_RETRY_DELAY_SECONDS),
@@ -525,7 +517,7 @@ class TestFetchMonthlyPrice:
         with mock.patch('paddle_pricing.time.sleep') as mock_sleep:
             with mock.patch('paddle_pricing.requests.post', mock_post):
                 with pytest.raises(PaddlePricingError, match='request failed') as exc_info:
-                    fetch_monthly_price(configured_config())
+                    fetch_us_price(configured_config())
         assert mock_post.call_count == 1
         mock_sleep.assert_not_called()
         assert API_KEY not in str(exc_info.value)
@@ -538,7 +530,7 @@ class TestFetchMonthlyPrice:
         with mock.patch('paddle_pricing.time.sleep') as mock_sleep:
             with mock.patch('paddle_pricing.requests.post', mock_post):
                 with pytest.raises(PaddlePricingError, match='HTTP 503') as exc_info:
-                    fetch_monthly_price(configured_config())
+                    fetch_us_price(configured_config())
         assert mock_post.call_count == PADDLE_MAX_ATTEMPTS
         assert mock_sleep.call_args_list == [
             mock.call(PADDLE_RETRY_DELAY_SECONDS),
@@ -551,202 +543,70 @@ class TestFetchMonthlyPrice:
         mock_post = mock.Mock(return_value=fake_response(json_error=True))
         with mock.patch('paddle_pricing.requests.post', mock_post):
             with pytest.raises(PaddlePricingError, match='invalid JSON') as exc_info:
-                fetch_monthly_price(configured_config())
+                fetch_us_price(configured_config())
         assert API_KEY not in str(exc_info.value)
 
     def test_invalid_successful_payload_raises(self):
         mock_post = mock.Mock(return_value=fake_response(payload={'data': {}, 'meta': {'request_id': 'req-bad'}}))
         with mock.patch('paddle_pricing.requests.post', mock_post):
             with pytest.raises(PaddlePricingError, match='request_id=req-bad') as exc_info:
-                fetch_monthly_price(configured_config())
+                fetch_us_price(configured_config())
         assert API_KEY not in str(exc_info.value)
 
 
-class TestResolveMonthlyPrice:
-    def test_valid_fallback_is_returned_unchanged(self):
-        fallback = FALLBACK_PRICE
-        assert resolve_monthly_price(
-            fallback,
-            environ={},
-            secret_path=MISSING_SECRET,
-        ) is fallback
+MARKETS = ('en-US', 'de', 'fr', 'it', 'ja')
+OFFLINE_PRICES = {'en-US': '$6', 'de': '6\xa0€', 'fr': '6\xa0€', 'it': '6\xa0€', 'ja': '￥965'}
 
-    @pytest.mark.parametrize('fallback', [None, '', '   ', 6, True, ['$6']])
-    def test_empty_missing_or_non_string_fallback_is_rejected(self, fallback):
-        mock_post = mock.Mock()
-        with mock.patch('paddle_pricing.requests.post', mock_post):
-            with pytest.raises(PaddlePricingError, match='fallback_price'):
-                resolve_monthly_price(fallback, environ={}, secret_path=MISSING_SECRET)
-        mock_post.assert_not_called()
 
-    def test_unconfigured_optional_returns_fallback_and_makes_no_request(self):
-        mock_post = mock.Mock()
-        with mock.patch('paddle_pricing.requests.post', mock_post):
-            price = resolve_monthly_price(
-                FALLBACK_PRICE,
-                environ={},
-                secret_path=MISSING_SECRET,
-            )
-        assert price == FALLBACK_PRICE
-        mock_post.assert_not_called()
+def test_unconfigured_build_uses_market_settings_without_http(monkeypatch):
+    post = mock.Mock()
+    monkeypatch.setattr(requests, 'post', post)
+    assert resolve_monthly_prices(MARKETS, {}, MISSING_SECRET) == OFFLINE_PRICES
+    post.assert_not_called()
 
-    def test_unconfigured_required_raises_and_makes_no_request(self):
-        mock_post = mock.Mock()
-        with mock.patch('paddle_pricing.requests.post', mock_post):
-            with pytest.raises(PaddlePricingError, match='required') as exc_info:
-                resolve_monthly_price(
-                    FALLBACK_PRICE,
-                    environ={'TBPRO_PADDLE_REQUIRED': '1'},
-                    secret_path=MISSING_SECRET,
-                )
-        mock_post.assert_not_called()
-        assert API_KEY not in str(exc_info.value)
 
-    def test_partial_configuration_raises_and_makes_no_request(self):
-        mock_post = mock.Mock()
-        with mock.patch('paddle_pricing.requests.post', mock_post):
-            with pytest.raises(PaddlePricingError, match='Partial Paddle configuration') as exc_info:
-                resolve_monthly_price(
-                    FALLBACK_PRICE,
-                    environ={
-                        'PADDLE_ENV': 'sandbox',
-                        'TBPRO_PADDLE_PRICE_ID': PRICE_ID,
-                    },
-                    secret_path=MISSING_SECRET,
-                )
-        mock_post.assert_not_called()
-        assert API_KEY not in str(exc_info.value)
+def test_previews_use_each_market_once_and_format_in_page_language(monkeypatch):
+    def preview(url, *, json, **kwargs):
+        currency = json['currency_code']
+        total = '12001' if currency == 'JPY' else '9000'
+        return fake_response(payload=preview_payload(currency=currency, total=total))
 
-    def test_configured_fetch_returns_paddle_price(self):
-        with mock.patch('paddle_pricing.fetch_monthly_price', return_value='$6.50') as mock_fetch:
-            price = resolve_monthly_price(
-                FALLBACK_PRICE,
-                environ=configured_environ(),
-                secret_path=MISSING_SECRET,
-            )
-        assert price == '$6.50'
-        mock_fetch.assert_called_once()
+    post = mock.Mock(side_effect=preview)
+    monkeypatch.setattr(requests, 'post', post)
+    prices = resolve_monthly_prices((*MARKETS, 'sv-SE'), configured_environ('1'), MISSING_SECRET)
+    assert prices == {'en-US': '$7.50', 'de': '7,50\xa0€', 'fr': '7,50\xa0€',
+                      'it': '7,50\xa0€', 'ja': '￥1,001', 'sv-SE': '$7.50'}
+    assert [(c.kwargs['json']['address']['country_code'], c.kwargs['json']['currency_code'])
+            for c in post.call_args_list] == [
+        ('US', 'USD'), ('DE', 'EUR'), ('FR', 'EUR'), ('IT', 'EUR'), ('JP', 'JPY')]
 
-    def test_successful_fetch_emits_no_warning(self, caplog):
-        with caplog.at_level(logging.WARNING, logger='paddle_pricing'):
-            with mock.patch('paddle_pricing.fetch_monthly_price', return_value='$6.50'):
-                price = resolve_monthly_price(
-                    FALLBACK_PRICE,
-                    environ=configured_environ(),
-                    secret_path=MISSING_SECRET,
-                )
-        assert price == '$6.50'
-        assert caplog.records == []
 
-    def test_optional_configured_fetch_failure_returns_fallback(self):
-        fallback = FALLBACK_PRICE
-        with mock.patch(
-            'paddle_pricing.fetch_monthly_price',
-            side_effect=PaddlePricingError('HTTP 503', request_id='req-503'),
-        ):
-            price = resolve_monthly_price(
-                fallback,
-                environ=configured_environ('0'),
-                secret_path=MISSING_SECRET,
-            )
-        assert price is fallback
+@pytest.mark.parametrize('failure', [requests.ConnectionError(), requests.Timeout(),
+                                     requests.exceptions.ChunkedEncodingError(), fake_response(408),
+                                     fake_response(503), fake_response(429, headers={'Retry-After': '60'})])
+def test_outage_after_a_success_uses_fallbacks_for_every_language(failure, monkeypatch, caplog):
+    post = mock.Mock(side_effect=[fake_response(payload=preview_payload(total='8400')),
+                                 *([failure] * PADDLE_MAX_ATTEMPTS)])
+    monkeypatch.setattr(requests, 'post', post)
+    monkeypatch.setattr('time.sleep', lambda delay: None)
+    prices = resolve_monthly_prices(MARKETS, configured_environ('1'), MISSING_SECRET)
+    assert prices == OFFLINE_PRICES
+    assert 'using all configured fallback prices' in caplog.text
+    assert API_KEY not in caplog.text
 
-    def test_optional_configured_fetch_failure_emits_one_safe_warning(self, caplog):
-        with caplog.at_level(logging.WARNING, logger='paddle_pricing'):
-            with mock.patch(
-                'paddle_pricing.fetch_monthly_price',
-                side_effect=PaddlePricingError('HTTP 503', request_id='req-503'),
-            ):
-                price = resolve_monthly_price(
-                    FALLBACK_PRICE,
-                    environ=configured_environ('0'),
-                    secret_path=MISSING_SECRET,
-                )
-        assert price == FALLBACK_PRICE
-        assert len(caplog.records) == 1
-        assert caplog.records[0].levelno == logging.WARNING
-        message = caplog.records[0].getMessage()
-        assert API_KEY not in message
-        assert 'Authorization' not in message
-        assert 'super-secret-key' not in message
 
-    def test_optional_failure_warning_includes_request_id(self, caplog):
-        with caplog.at_level(logging.WARNING, logger='paddle_pricing'):
-            with mock.patch(
-                'paddle_pricing.fetch_monthly_price',
-                side_effect=PaddlePricingError('HTTP 503', request_id='req-503'),
-            ):
-                resolve_monthly_price(
-                    FALLBACK_PRICE,
-                    environ=configured_environ('0'),
-                    secret_path=MISSING_SECRET,
-                )
-        assert 'request_id=req-503' in caplog.records[0].getMessage()
+def test_deploy_requires_credentials_without_http(monkeypatch):
+    post = mock.Mock()
+    monkeypatch.setattr(requests, 'post', post)
+    with pytest.raises(PaddlePricingError, match='not fully configured'):
+        resolve_monthly_prices(MARKETS, {'TBPRO_PADDLE_REQUIRED': '1'}, MISSING_SECRET)
+    post.assert_not_called()
 
-    def test_required_configured_fetch_failure_is_reraised(self):
-        with mock.patch(
-            'paddle_pricing.fetch_monthly_price',
-            side_effect=PaddlePricingError('HTTP 503', request_id='req-503'),
-        ):
-            with pytest.raises(PaddlePricingError, match='HTTP 503') as exc_info:
-                resolve_monthly_price(
-                    FALLBACK_PRICE,
-                    environ=configured_environ('1'),
-                    secret_path=MISSING_SECRET,
-                )
-        assert 'request_id=req-503' in str(exc_info.value)
-        assert API_KEY not in str(exc_info.value)
 
-    def test_required_fetch_failure_does_not_emit_fallback_warning(self, caplog):
-        with caplog.at_level(logging.WARNING, logger='paddle_pricing'):
-            with mock.patch(
-                'paddle_pricing.fetch_monthly_price',
-                side_effect=PaddlePricingError('HTTP 503', request_id='req-503'),
-            ):
-                with pytest.raises(PaddlePricingError, match='HTTP 503'):
-                    resolve_monthly_price(
-                        FALLBACK_PRICE,
-                        environ=configured_environ('1'),
-                        secret_path=MISSING_SECRET,
-                    )
-        assert caplog.records == []
-
-    def test_unexpected_exception_propagates(self):
-        with mock.patch('paddle_pricing.fetch_monthly_price', side_effect=RuntimeError('boom')):
-            with pytest.raises(RuntimeError, match='boom'):
-                resolve_monthly_price(
-                    FALLBACK_PRICE,
-                    environ=configured_environ('0'),
-                    secret_path=MISSING_SECRET,
-                )
-
-    def test_default_environ_reads_os_environ(self):
-        with mock.patch.dict(os.environ, configured_environ(), clear=True):
-            with mock.patch('paddle_pricing.fetch_monthly_price', return_value='$6.50') as mock_fetch:
-                price = resolve_monthly_price(FALLBACK_PRICE, secret_path=MISSING_SECRET)
-        assert price == '$6.50'
-        config = mock_fetch.call_args.args[0]
-        assert config.api_key == API_KEY
-        assert config.price_id == PRICE_ID
-
-    def test_exceptions_and_logs_do_not_expose_api_key(self, caplog):
-        fetch_error = PaddlePricingError('HTTP 503', request_id='req-503')
-        with caplog.at_level(logging.WARNING, logger='paddle_pricing'):
-            with mock.patch('paddle_pricing.fetch_monthly_price', side_effect=fetch_error):
-                optional_price = resolve_monthly_price(
-                    FALLBACK_PRICE,
-                    environ=configured_environ('0'),
-                    secret_path=MISSING_SECRET,
-                )
-                with pytest.raises(PaddlePricingError) as exc_info:
-                    resolve_monthly_price(
-                        FALLBACK_PRICE,
-                        environ=configured_environ('1'),
-                        secret_path=MISSING_SECRET,
-                    )
-        assert optional_price == FALLBACK_PRICE
-        logged = ' '.join(record.getMessage() for record in caplog.records)
-        assert API_KEY not in logged
-        assert API_KEY not in str(exc_info.value)
-        assert 'Authorization' not in logged
-        assert 'Authorization' not in str(exc_info.value)
+@pytest.mark.parametrize('response', [fake_response(403),
+                                     fake_response(payload=preview_payload(currency='USD'))])
+def test_rejected_request_or_wrong_currency_fails_deploy(response, monkeypatch):
+    monkeypatch.setattr(requests, 'post', mock.Mock(return_value=response))
+    with pytest.raises(PaddlePricingError):
+        resolve_monthly_prices(['ja'], configured_environ('1'), MISSING_SECRET)
+    assert resolve_monthly_prices(['ja'], configured_environ('0'), MISSING_SECRET) == {'ja': '￥965'}

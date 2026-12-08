@@ -168,18 +168,17 @@ Preview deployments depend on: a `*.thunderbird.dev` ACM wildcard certificate (A
 
 ### tb.pro Paddle pricing
 
-Deployment builds for stage and production call Paddle's `POST /pricing-preview` endpoint during the Docker build. They request the configured active annual price for `TBPRO_PADDLE_COUNTRY` (currently `US`) and convert its `totals.total` to a monthly-equivalent display value baked into the static HTML.
+Deployment builds for stage and production call Paddle's `POST /pricing-preview` endpoint during the Docker build. They request the configured annual price for each published pricing market with its country and currency. Each page displays its monthly equivalent. Locales without a tb.pro market use the US price.
 
 Both the `stage` and `prod` GitHub Environments must define:
 
 - **Secret — `PADDLE_API_KEY`**: A Paddle API key with `transaction.read`, the minimum permission required for pricing preview.
 - **Variable — `PADDLE_ENV`**: `sandbox` or `production`.
 - **Variable — `TBPRO_PADDLE_PRICE_ID`**: The active annual Paddle price ID used by tb.pro.
-- **Variable — `TBPRO_PADDLE_COUNTRY`**: Currently `US`.
 
 The API key, Paddle environment, and price ID must belong to the same Paddle environment. Keep the API key only as a GitHub Environment secret. Do not commit it, store it as a GitHub variable, pass it as a Docker build argument, or expose it through Pulumi, ECS, or the runtime container. The deployment workflow supplies it only through a temporary BuildKit secret mount.
 
-Deployment builds require valid Paddle configuration and fail if configuration is missing, partial, or invalid, or if Paddle does not return a valid price. By default, local builds use the committed `$6` fallback without an HTTP request. Container tests and PR previews receive no Paddle credentials and use the same fallback; previews therefore do not validate Paddle pricing.
+If a connection, timeout, rate-limit, or Paddle server error persists, the build warns and uses the monthly fallback amounts in `settings.TBPRO_PRICE_MARKETS` for every language. Missing or invalid deployment credentials, rejected requests, and invalid prices still fail the deployment. Local builds without credentials and PR previews use the same per-market fallback amounts without contacting Paddle.
 
 Each triggered stage or production deployment invalidates the pricing build layer. Paddle catalog changes do not trigger a website deployment by themselves; publish a Paddle-only pricing change by manually running the Build and Deploy workflow or using another existing deployment trigger.
 

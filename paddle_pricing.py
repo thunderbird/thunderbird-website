@@ -2,7 +2,7 @@
 
 Callers may supply already-decoded preview payloads, a configured
 PaddlePricingConfig used to POST /pricing-preview, or environment
-settings resolved through resolve_monthly_price() with a local fallback.
+settings resolved through resolve_monthly_prices() with per-market fallbacks.
 """
 
 import logging
@@ -14,8 +14,9 @@ from decimal import Decimal
 from pathlib import Path
 
 import requests
-from babel.core import Locale
-from babel.numbers import format_currency, get_currency_precision, list_currencies
+from babel.numbers import format_currency, get_currency_precision, get_decimal_symbol, list_currencies
+
+import settings
 
 PADDLE_SANDBOX_API_BASE = 'https://sandbox-api.paddle.com'
 PADDLE_PRODUCTION_API_BASE = 'https://api.paddle.com'
@@ -45,17 +46,20 @@ class PaddlePricingError(Exception):
         super().__init__(message)
 
 
+class PaddleUnavailable(PaddlePricingError):
+    """A transport, rate-limit, or server failure after any allowed retries."""
+
+
 @dataclass(frozen=True)
 class PaddlePricingConfig:
     api_key: str | None
     environment: str | None
     price_id: str | None
-    country: str | None
     required: bool
 
     @property
     def is_configured(self) -> bool:
-        return all((self.api_key, self.environment, self.price_id, self.country))
+        return all((self.api_key, self.environment, self.price_id))
 
     def __repr__(self) -> str:
         return (
@@ -63,7 +67,6 @@ class PaddlePricingConfig:
             f'api_key={"set" if self.api_key else None}, '
             f'environment={self.environment!r}, '
             f'price_id={self.price_id!r}, '
-            f'country={self.country!r}, '
             f'required={self.required})'
         )
 
@@ -119,14 +122,13 @@ def parse_config(environ, secret_path=PADDLE_SECRET_FILE):
     api_key = read_api_key(environ, secret_path=secret_path)
     environment = _optional_text(environ.get('PADDLE_ENV'))
     price_id = _optional_text(environ.get('TBPRO_PADDLE_PRICE_ID'))
-    country = _optional_text(environ.get('TBPRO_PADDLE_COUNTRY'))
     required = _parse_required(environ.get('TBPRO_PADDLE_REQUIRED'))
 
-    present = [api_key is not None, environment is not None, price_id is not None, country is not None]
+    present = [api_key is not None, environment is not None, price_id is not None]
     if any(present) and not all(present):
         raise PaddlePricingError(
             'Partial Paddle configuration: PADDLE_API_KEY (or secret file), '
-            'PADDLE_ENV, TBPRO_PADDLE_PRICE_ID, and TBPRO_PADDLE_COUNTRY '
+            'PADDLE_ENV, and TBPRO_PADDLE_PRICE_ID '
             'must all be set together.'
         )
 
@@ -139,7 +141,6 @@ def parse_config(environ, secret_path=PADDLE_SECRET_FILE):
         api_key=api_key,
         environment=environment,
         price_id=price_id,
-        country=country,
         required=required,
     )
 
@@ -223,14 +224,11 @@ def format_monthly_price(monthly_minor, currency, locale=DISPLAY_LOCALE):
     if precision == 0 or major != major.to_integral_value():
         return formatted
 
-    decimal_symbol = Locale.parse(babel_locale).number_symbols.get('decimal', '.')
-    integer_fraction = decimal_symbol + ('0' * precision)
-    if formatted.endswith(integer_fraction):
-        return formatted[:-len(integer_fraction)]
-    return formatted
+    integer_fraction = get_decimal_symbol(babel_locale) + ('0' * precision)
+    return formatted.replace(integer_fraction, '', 1)
 
 
-def formatted_price_from_preview(payload, price_id):
+def formatted_price_from_preview(payload, price_id, locale=DISPLAY_LOCALE, expected_currency=None):
     """Return a formatted monthly price from a Paddle pricing-preview payload."""
     request_id = _request_id(payload)
     data = payload.get('data', payload) if isinstance(payload, dict) else None
@@ -283,15 +281,17 @@ def formatted_price_from_preview(payload, price_id):
     annual_minor = int(raw_total)
 
     currency = data.get('currency_code')
+    if expected_currency and currency != expected_currency:
+        raise PaddlePricingError(f'Paddle preview must use {expected_currency}.', request_id=request_id)
     try:
         monthly_minor = annual_to_monthly_minor(annual_minor)
-        return format_monthly_price(monthly_minor, currency)
+        return format_monthly_price(monthly_minor, currency, locale)
     except PaddlePricingError as exc:
         raise PaddlePricingError(str(exc), request_id=request_id) from exc
 
 
 def _is_retryable_status(status_code):
-    return status_code == 429 or 500 <= status_code <= 599
+    return status_code in (408, 429) or 500 <= status_code <= 599
 
 
 def _backoff_delay(attempt):
@@ -341,13 +341,14 @@ def _request_id_from_response(response):
 
 
 def _http_error(status_code, request_id=None):
-    return PaddlePricingError(
+    error_type = PaddleUnavailable if _is_retryable_status(status_code) else PaddlePricingError
+    return error_type(
         f'Paddle pricing preview failed (HTTP {status_code}).',
         request_id=request_id,
     )
 
 
-def fetch_monthly_price(config):
+def fetch_monthly_price(config, country, currency, locale):
     """POST /pricing-preview and return a formatted monthly price.
 
     Requires a fully configured PaddlePricingConfig. Every request, HTTP,
@@ -365,7 +366,8 @@ def fetch_monthly_price(config):
     }
     body = {
         'items': [{'price_id': config.price_id, 'quantity': 1}],
-        'address': {'country_code': config.country},
+        'address': {'country_code': country},
+        'currency_code': currency,
     }
 
     last_error = None
@@ -378,13 +380,13 @@ def fetch_monthly_price(config):
                 timeout=PADDLE_REQUEST_TIMEOUT,
             )
         except requests.Timeout as exc:
-            last_error = PaddlePricingError('Paddle pricing preview request timed out.')
+            last_error = PaddleUnavailable('Paddle pricing preview request timed out.')
             if attempt + 1 >= PADDLE_MAX_ATTEMPTS:
                 raise last_error from exc
             time.sleep(_backoff_delay(attempt))
             continue
-        except requests.ConnectionError as exc:
-            last_error = PaddlePricingError('Paddle pricing preview connection failed.')
+        except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError) as exc:
+            last_error = PaddleUnavailable('Paddle pricing preview connection failed.')
             if attempt + 1 >= PADDLE_MAX_ATTEMPTS:
                 raise last_error from exc
             time.sleep(_backoff_delay(attempt))
@@ -406,7 +408,7 @@ def fetch_monthly_price(config):
                     'Paddle pricing preview returned invalid JSON (HTTP 200).',
                     request_id=request_id,
                 )
-            return formatted_price_from_preview(payload, config.price_id)
+            return formatted_price_from_preview(payload, config.price_id, locale, currency)
 
         last_error = _http_error(response.status_code, request_id=request_id)
         if not _is_retryable_status(response.status_code) or attempt + 1 >= PADDLE_MAX_ATTEMPTS:
@@ -419,37 +421,33 @@ def fetch_monthly_price(config):
     raise last_error
 
 
-def resolve_monthly_price(fallback_price, environ=None, secret_path=PADDLE_SECRET_FILE):
-    """Resolve a monthly display price from Paddle or a local fallback.
+def resolve_monthly_prices(languages, environ=None, secret_path=PADDLE_SECRET_FILE):
+    """Fetch once per market. If Paddle is unavailable, use static prices for the entire build."""
+    config = parse_config(os.environ if environ is None else environ, secret_path=secret_path)
+    if config.required and not config.is_configured:
+        raise PaddlePricingError('Paddle pricing is required but not fully configured.')
 
-    fallback_price must already be a complete formatted string such as "$6".
-    It is returned unchanged when fallback is allowed. Completely unset
-    optional configuration is silent; a configured fetch failure in
-    optional mode logs one warning.
-    """
-    if not isinstance(fallback_price, str) or not fallback_price.strip():
-        raise PaddlePricingError(
-            'fallback_price must be a non-empty formatted price string.'
-        )
+    market_for = {
+        lang: lang if lang in settings.TBPRO_PRICE_MARKETS else settings.LANGUAGE_CODE
+        for lang in languages
+    }
+    fallbacks = {}
+    for locale in dict.fromkeys(market_for.values()):
+        _, monthly_minor = settings.TBPRO_PRICE_MARKETS[locale]
+        currency = settings.LOCALE_CURRENCIES[locale].upper()
+        fallbacks[locale] = format_monthly_price(monthly_minor, currency, locale)
 
-    if environ is None:
-        environ = os.environ
+    prices = fallbacks
+    if config.is_configured:
+        try:
+            prices = {
+                locale: fetch_monthly_price(config, settings.TBPRO_PRICE_MARKETS[locale][0],
+                                            settings.LOCALE_CURRENCIES[locale].upper(), locale)
+                for locale in fallbacks
+            }
+        except PaddlePricingError as exc:
+            if config.required and not isinstance(exc, PaddleUnavailable):
+                raise
+            logger.warning('Paddle pricing failed for this build; using all configured fallback prices. %s', exc)
 
-    config = parse_config(environ, secret_path=secret_path)
-    if not config.is_configured:
-        if config.required:
-            raise PaddlePricingError(
-                'Paddle pricing is required but not fully configured.'
-            )
-        return fallback_price
-
-    try:
-        return fetch_monthly_price(config)
-    except PaddlePricingError as exc:
-        if config.required:
-            raise
-        logger.warning(
-            'Paddle pricing preview failed; using fallback price. %s',
-            exc,
-        )
-        return fallback_price
+    return {lang: prices[market] for lang, market in market_for.items()}

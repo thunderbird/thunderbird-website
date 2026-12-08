@@ -75,7 +75,6 @@ RUN cd /build \
 
 ARG PADDLE_ENV
 ARG TBPRO_PADDLE_PRICE_ID
-ARG TBPRO_PADDLE_COUNTRY
 ARG TBPRO_PADDLE_REQUIRED=0
 
 # Set to a unique deployment value to refresh build-time Paddle pricing.

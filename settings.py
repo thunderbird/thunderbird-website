@@ -490,11 +490,19 @@ TBPRO_CSS = {
 TBPRO_JS = {
 }
 
+# Default market and offline monthly price in minor units, using LOCALE_CURRENCIES below.
+TBPRO_PRICE_MARKETS = {
+    'en-US': ('US', 600),
+    'de': ('DE', 600),
+    'fr': ('FR', 600),
+    'it': ('IT', 600),
+    'ja': ('JP', 965),
+}
+
 # Thunderbird Pro subscription plan - Single source of truth for all pages
 TBPRO_DEFAULT_PLAN = {
     'name': 'Early Bird Plan',
     'description': 'Our initial offering, ideal for most users',
-    'price': '6',
     'period': 'per month,<br>paid annually',
     'cta_label': 'Join Waitlist',
     'mail_storage': '30',  # GB

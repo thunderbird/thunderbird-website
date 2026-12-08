@@ -12,6 +12,7 @@ import multiprocessing
 import ntpath
 import os
 import pathlib
+import paddle_pricing
 import shutil
 import settings
 import sys
@@ -551,12 +552,14 @@ class Site(object):
 
     def build_tbpro(self):
         """Build the tbpro pages for all `languages`."""
+        prices = paddle_pricing.resolve_monthly_prices(self.languages)
         delete_contents(self.renderpath)
         self._env.globals.update(self.data)
 
         for lang in self.languages:
             logger.info("Building pages for {lang}...".format(lang=lang))
             self._switch_lang(lang)
+            self._env.globals['default_plan'] = {**self.data['default_plan'], 'price': prices[lang]}
             self.render()
             write_site_htaccess(self.renderpath, self.lang, self.site, settings.TBPRO_REDIRECTS, redirect_request=True)
         self.build_assets()
