@@ -30,7 +30,7 @@ LANGUAGE_CODE = 'en-US'
 # Tax-inclusive annual subscription prices in major currency units.
 TBPRO_ANNUAL_PRICES = {'USD': 72, 'EUR': 72, 'JPY': 10800}
 
-# Each static locale page uses the price for its default country.
+# Each country code maps to its billing currency and the website locales priced for that country.
 TBPRO_MARKETS = {
     'BG': ('EUR', ('bg',)),
     'DE': ('EUR', ('de', 'dsb', 'hsb')),
