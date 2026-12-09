@@ -262,6 +262,8 @@
   // ==========================================
 
   #appeal-body > .appeal-background-dec26-2 {
+    background: linear-gradient(180deg, #93b351 0%, #384838 100%);
+
     // Small-screen art, centred and 1280px wide (its 2x size) at 768px.
     &::before {
       top: 0;
@@ -334,6 +336,28 @@
     .appeal-background-dec26-2b ~ #appeal-header,
     .appeal-background-dec26-2b ~ .letter-container {
       margin-inline-start: max(2.5rem, calc(50% - 35rem));
+    }
+  }
+
+  // Below @lg: the title and the card in one centred column, the title
+  // lined up with the card's edge.
+  @media (max-width: (@lg - 0.0625rem)) {
+    .appeal-background-dec26-2 ~ #appeal-header,
+    .appeal-background-dec26-2 ~ .letter-container {
+      align-self: center;
+      margin-inline: auto;
+      max-width: 23.8125rem; // 381px
+
+      @media (min-width: @sm) {
+        max-width: 36.5rem; // 584px
+      }
+    }
+
+    // From @sm, the roc follows the column: its right edge 54px past the card's.
+    @media (min-width: @sm) {
+      .appeal-background-dec26-2 .dec26-2-roc {
+        right: max(1.25rem, calc(50% - 21.625rem));
+      }
     }
   }
 
