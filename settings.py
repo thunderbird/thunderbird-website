@@ -45,6 +45,7 @@ TBPRO_MARKETS = {
     'JP': ('JPY', ('ja',)),
     'LT': ('EUR', ('lt',)),
     'LV': ('EUR', ('lv',)),
+    'MX': ('USD', ('es-MX',)),
     'NL': ('EUR', ('fy-NL', 'nl')),
     'PT': ('EUR', ('pt-PT',)),
     'SI': ('EUR', ('sl',)),

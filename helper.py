@@ -18,7 +18,7 @@ from bs4 import BeautifulSoup
 
 from babel.core import Locale, UnknownLocaleError
 from babel.dates import format_date
-from babel.numbers import format_currency
+from babel.numbers import format_currency, get_currency_symbol
 from datetime import datetime
 from decimal import Decimal
 from os import path
@@ -555,8 +555,10 @@ def tbpro_monthly_price(lang):
     """Format the monthly equivalent of the annual price for this page's market."""
     currency = settings.TBPRO_LOCALE_CURRENCIES[lang]
     monthly = Decimal(settings.TBPRO_ANNUAL_PRICES[currency]) / 12
-    # Prefix the symbol without a space. Whole prices omit the currency's fractional digits.
-    return format_currency(monthly, currency, format='¤#,##0', locale=get_locale(lang),
+    locale = get_locale(lang)
+    # Separate letter codes from the amount (USD 6). Symbols sit beside the amount (€6).
+    pattern = '¤\u00a0#,##0' if get_currency_symbol(currency, locale=locale) == currency else '¤#,##0'
+    return format_currency(monthly, currency, format=pattern, locale=locale,
                            currency_digits=monthly != monthly.to_integral_value())
 
 
