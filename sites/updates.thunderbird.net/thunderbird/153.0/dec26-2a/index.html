@@ -1,0 +1,44 @@
+{# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/. -#}
+
+{% set fru_form_id = fru_form_id|default('dec26-2') %}
+{% set utm_content = utm_content|default('cta_a') %}
+{% set utm_campaign = utm_campaign|default('dec26-2_appeal') %}
+{% set donation_base_url = donation_base_url|default(url('updates.153.appeal.dec26-2a.donate')) %}
+{# dec26-2b swaps this for the other background and the column on the left. #}
+{% set dec26_2_variant_class = dec26_2_variant_class|default('appeal-background-dec26-2a') %}
+
+{# Donate button and card from dec26-1a, with a new background, title and letter. #}
+{% extends "thunderbird/153.0/dec26-1a/index.html" %}
+
+{% block page_title %}{{ _('Help keep Thunderbird alive') }}{% endblock %}
+
+{# Illustrated background, with the roc on top of it (it isn't part of the art). #}
+{% block appeal_gradient %}
+<div class="appeal-background-dec26 appeal-background-dec26-1a appeal-background-dec26-2 {{ dec26_2_variant_class }}" aria-hidden="true">
+  <img class="dec26-2-roc" src="{{ static('img/thunderbird/appeal/dec26-2/roc.webp') }}" alt="">
+</div>
+{% endblock %}
+
+{% block appeal_headline %}
+<h1 id="appeal-heading" aria-label="{{ _('Help keep Thunderbird alive') }}">
+  {{ _('Help keep <span>Thunderbird alive</span>') }}
+</h1>
+{% endblock %}
+
+{# Same strings as nov26-1c, with the end of the second paragraph in bold. #}
+{% block appeal_body %}
+<p>
+  {{ _('All of the work we do is funded by less than 3% of our users.') }}
+</p>
+<p>
+  {{ _('We never show advertisements or sell your data. We don’t have corporate funding. <strong>We are fully funded by financial contributions from our users.</strong>') }}
+</p>
+<p>
+  {{ _('Thunderbird’s mission is to give you the best privacy-respecting, customizable email experience possible. Free for everyone to install and enjoy! Maintaining expensive servers, fixing bugs, developing new features, and hiring talented engineers are crucial for this mission.') }}
+</p>
+<p>
+  {{ _('If you get value from using Thunderbird, please help support it. We can’t do this without you.') }}
+</p>
+{% endblock %}
