@@ -113,10 +113,20 @@ header#masthead {
 
         @media (min-width: @md) {
             margin-bottom: @space-18;
-            grid-column: 1;
+            grid-column: 1 / span 2;
             grid-row: 4;
-            max-width: 180px;
         }
+    }
+}
+
+#masthead .cta-button,
+.subscription-callout button {
+    width: fit-content;
+    max-width: 100%;
+    padding-inline: clamp(1rem, 5vw, 1.5rem);
+
+    > svg {
+        flex-shrink: 0;
     }
 }
 
@@ -631,10 +641,15 @@ section#details {
         border-radius: @space-12;
         border: solid 1px rgba(88, 201, 255, 0.2);
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: 1fr auto;
         margin-block: @space-36;
-        padding-inline: @space-36;
+        padding-inline: @space-16;
         place-items: center;
+
+        @media (min-width: @xs) {
+            padding-inline: @space-36;
+        }
 
         @media (min-width: @lg) {
             display: grid;
@@ -661,12 +676,14 @@ section#details {
 
             li.subscription-feature-inboxes p {
                 @media (min-width: @lg) {
-                    white-space: nowrap;
+                    // Let the combined counts use some of the card's end padding before wrapping.
+                    margin-inline-end: -@space-16;
                 }
             }
 
             p {
                 margin-block: 0.5rem;
+                overflow-wrap: anywhere;
                 text-align: center;
                 @media (min-width: @lg) {
                     text-align: left;
@@ -760,12 +777,6 @@ section#details {
                         normal,
                         2rem
                     );
-
-                    sup {
-                        // em, not rem for the sup
-                        font-size: 0.6em;
-                        top: -0.55em;
-                    }
                 }
                 span {
                     text-align: left;
@@ -828,6 +839,11 @@ section#power-tools {
             grid-template-columns: 1fr 1fr;
             grid-template-rows: 1fr;
 
+        }
+
+        @media (min-width: @lg) {
+            // Give Firefox a definite width when sizing the row from the cards' aspect ratio.
+            width: 100%;
         }
     }
 

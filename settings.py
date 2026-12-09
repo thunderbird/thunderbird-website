@@ -27,6 +27,37 @@ LANGUAGES_BIDI = ('he', 'ar', 'fa', 'ur')
 # Default main site language.
 LANGUAGE_CODE = 'en-US'
 
+# Tax-inclusive annual subscription prices in major currency units.
+TBPRO_ANNUAL_PRICES = {'USD': 72, 'EUR': 72, 'JPY': 10800}
+
+# Each country code maps to its billing currency and the website locales priced for that country.
+TBPRO_MARKETS = {
+    'BG': ('EUR', ('bg',)),
+    'DE': ('EUR', ('de', 'dsb', 'hsb')),
+    'EE': ('EUR', ('et',)),
+    'ES': ('EUR', ('ast', 'ca', 'es-ES', 'eu', 'gl')),
+    'FI': ('EUR', ('fi',)),
+    'FR': ('EUR', ('br', 'fr')),
+    'GR': ('EUR', ('el',)),
+    'HR': ('EUR', ('hr',)),
+    'IE': ('EUR', ('ga-IE',)),
+    'IT': ('EUR', ('it',)),
+    'JP': ('JPY', ('ja',)),
+    'LT': ('EUR', ('lt',)),
+    'LV': ('EUR', ('lv',)),
+    'MX': ('USD', ('es-MX',)),
+    'NL': ('EUR', ('fy-NL', 'nl')),
+    'PT': ('EUR', ('pt-PT',)),
+    'SI': ('EUR', ('sl',)),
+    'SK': ('EUR', ('sk',)),
+    'US': ('USD', ('en-US',)),
+}
+TBPRO_LOCALE_CURRENCIES = {
+    lang: currency for currency, locales in TBPRO_MARKETS.values()
+    for lang in locales if lang in PROD_LANGUAGES
+}
+TBPRO_LEGAL_PAGES = {'privacy': 'tbpro.privacy', 'terms': 'tbpro.terms'}
+
 # Fundraise Up's supported languages
 FRU_LANGUAGES = {
     'da': 'da',
@@ -89,6 +120,7 @@ CANONICAL_LOCALES = {
 }
 
 ENUS_ONLY = [
+    *TBPRO_LEGAL_PAGES.values(),
     # Atom feed is only generated on en-US
     'thunderbird.releases.atom',
     'thunderbird.privacy'
@@ -519,13 +551,8 @@ TBPRO_CSS = {
 TBPRO_JS = {
 }
 
-# Thunderbird Pro subscription plan - Single source of truth for all pages
+# Thunderbird Pro subscription limits used by the shared plan template.
 TBPRO_DEFAULT_PLAN = {
-    'name': 'Early Bird Plan',
-    'description': 'Our initial offering, ideal for most users',
-    'price': '6',
-    'period': 'per month,<br>paid annually',
-    'cta_label': 'Join Waitlist',
     'mail_storage': '30',  # GB
     'send_storage': '60',  # GB
     'num_domains': '3',

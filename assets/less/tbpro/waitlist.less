@@ -83,14 +83,9 @@ body {
                         border-top: solid 1px rgba(88, 201, 255, 0.2);
                     }
 
-                    li.subscription-feature-inboxes p {
-                        @media (min-width: @lg) {
-                            white-space: nowrap;
-                        }
-                    }
-
                     p {
                         margin-block: 0.75rem;
+                        overflow-wrap: anywhere;
                         text-align: center;
 
                         .info-desc {
@@ -165,12 +160,6 @@ body {
                                 normal,
                                 2rem
                             );
-
-                            sup {
-                                // em, not rem for the sup
-                                font-size: 0.6em;
-                                top: -0.55em;
-                            }
                         }
                         span {
                             text-align: left;

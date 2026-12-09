@@ -13,6 +13,31 @@
 @import "../common/tab-navigation-bar.less";
 @import "../common/common-footer.less";
 
+#tbpro-languages {
+    @import "../new/components/forms.less";
+    --color-white: #fff;
+    --color-gray-30: #d4d4d8;
+    --border-radius-sm: @space-3;
+    padding-block-start: @space-24;
+    color: var(--text-icon-base);
+
+    #lang_form[hidden] { display: none; }
+    .form-select {
+        width: auto;
+        padding-inline-end: 2rem;
+        color: var(--colour-ti-base-light);
+    }
+    summary { cursor: pointer; }
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: @space-18;
+        padding: 0;
+        list-style: none;
+    }
+    a:hover, a:focus-visible, a[aria-current] { text-decoration: underline; }
+}
+
 // ------------------------------------------------------------
 // border-box, everywhere
 // ------------------------------------------------------------

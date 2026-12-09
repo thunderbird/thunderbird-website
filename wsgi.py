@@ -3,14 +3,16 @@ import re
 import settings
 
 
-def get_language_map():
+def get_language_map(languages=settings.PROD_LANGUAGES):
     """
     Return a complete dict of language -> URL mappings, including the canonical
     short locale maps (e.g. es -> es-ES and en -> en-US).
     :return: dict
     """
-    LUM = {i.lower(): i for i in settings.PROD_LANGUAGES}
-    langs = dict(list(LUM.items()) + list(settings.CANONICAL_LOCALES.items()))
+    LUM = {i.lower(): i for i in languages}
+    langs = LUM.copy()
+    langs.update((alias, target) for alias, target in settings.CANONICAL_LOCALES.items()
+                 if target.lower() in LUM)
     # Add missing short locales to the list. This will automatically map
     # en to en-GB (not en-US), es to es-AR (not es-ES), etc. in alphabetical
     # order. To override this behavior, explicitly define a preferred locale
@@ -52,11 +54,12 @@ def parse_accept_lang_header(lang_string):
     return result
 
 
-def get_best_language(accept_lang):
+def get_best_language(accept_lang, languages=settings.PROD_LANGUAGES):
     """Given an Accept-Language header, return the best-matching language."""
     ranked = parse_accept_lang_header(accept_lang)
-    FULL_LANGUAGE_MAP = get_language_map()
+    FULL_LANGUAGE_MAP = get_language_map(languages)
 
+    # Try each browser preference, looking for a published locale or its base language.
     for lang, _ in ranked:
         lang = lang.lower()
         if lang in FULL_LANGUAGE_MAP:
@@ -75,19 +78,21 @@ def application(environ, start_response):
     # Are we updates.thunderbird.net?
     is_utn = any(['updates.' in req.host_url, 'updates-stage.' in req.host_url])
 
-    # tb.pro doesn't have translations for all strings yet, so always serve
-    # en-US regardless of the visitor's Accept-Language header.
-    is_tbpro = 'tb.pro' in req.host_url
+    # Preview hostnames use the same mod_wsgi daemon group as the canonical site.
+    domain = req.domain.lower().rstrip('.')
+    is_tbpro = (environ.get('mod_wsgi.process_group') == 'tb.pro'
+                or domain == 'tb.pro' or domain.endswith('.tb.pro'))
 
-    if is_tbpro:
-        language_code = 'en-US'
-    elif (not is_utn
+    if is_tbpro and req.path.strip('/') in settings.TBPRO_LEGAL_PAGES:
+        language_code = settings.LANGUAGE_CODE
+    elif (not is_tbpro and not is_utn
         and 'thunderbird' in req.path
         and not any(s in req.path for s in settings.ALWAYS_LOCALIZE)):
         # Release notes, system requirements, and 'all' builds pages are only available in English.
         language_code = 'en-US'
     else:
-        language_code = get_best_language(environ.get('HTTP_ACCEPT_LANGUAGE', 'en-US'))
+        languages = settings.TBPRO_LOCALE_CURRENCIES if is_tbpro else settings.PROD_LANGUAGES
+        language_code = get_best_language(environ.get('HTTP_ACCEPT_LANGUAGE', 'en-US'), languages)
 
     # Check X-Forwarded-Proto header directly (set by load balancer)
     forwarded_proto = environ.get('HTTP_X_FORWARDED_PROTO', '').lower()

@@ -18,5 +18,40 @@
     </div>
   </div>
 
+  {% if tbpro_languages|length > 1 and canonical_path.strip('/') not in settings.TBPRO_LEGAL_PAGES %}
+  {% from 'includes/language_select.html' import language_select with context %}
+  <nav class="primary-block" id="tbpro-languages" aria-label="{{ _('Page language')|e }}">
+    <div id="lang_form" hidden>
+      <label for="page-language-select">{{ _('Page language')|e }}:</label>
+      {{ language_select(tbpro_languages) }}
+    </div>
+    <details>
+      <summary>{{ (_('Page language: %(language)s') % {'language': translations[LANG]})|e }}</summary>
+      <ul>
+        {% for code in tbpro_languages %}
+        <li><a href="/{{ code }}{{ canonical_path.rstrip('/') }}/" lang="{{ code }}"
+               hreflang="{{ code }}"{% if code == LANG %} aria-current="page"{% endif %}>{{ translations[code]|e }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+  </nav>
+  <script>
+    const languageSelect = document.getElementById('page-language-select');
+    const languageLinks = Array.from(document.querySelectorAll('#tbpro-languages a[hreflang]'));
+    languageSelect.addEventListener('change', () => {
+      const link = languageLinks.find(link => link.hreflang === languageSelect.value);
+      // Back should show the language of the page being restored.
+      languageSelect.value = window.siteLocale;
+      if (link) {
+        link.search = window.location.search;
+        link.hash = window.location.hash;
+        link.click();
+      }
+    });
+    document.querySelector('#tbpro-languages details').hidden = true;
+    document.getElementById('lang_form').hidden = false;
+  </script>
+  {% endif %}
+
   {% include 'includes/base/custom-moz-footer-block.html' %}
 </footer>

@@ -74,6 +74,7 @@
             class="hamburger-btn"
             aria-expanded="false"
             aria-controls="nav-menu"
+            aria-label="{{ _('Menu')|e }}"
 
             data-expanded="false"
             type="button"
@@ -85,7 +86,7 @@
             </span>
           </button>
           <form class="bolt-button-wrapper" action="https://accounts-stage.tb.pro/login/" id="signin-button">
-            <button class="button-brand-small-outline-label">Sign in</button>
+            <button class="button-brand-small-outline-label">{{ _('Sign in') }}</button>
           </form>
         </div>
         <div id="nav-menu">
