@@ -163,6 +163,9 @@ LOCALE_TESTS = [
     ("tb.pro", "/terms", "en-US", "/en-US/terms"),
     ("tb.pro", "/terms", "fr", "/en-US/terms"),
     ("tb.pro", "/terms", "ja", "/en-US/terms"),
+    ("tb.pro", "/technical", "en-US", "/en-US/technical"),
+    ("tb.pro", "/technical", "fr", "/en-US/technical"),
+    ("tb.pro", "/technical", "ja", "/en-US/technical"),
 
     # support.thunderbird.net - redirect is locale-agnostic regardless of Accept-Language (issue #1135)
     ("support.thunderbird.net", "/thunderbird/147.0.2/Linux/en-US/quarantined-domains", "en-US", "support.mozilla.org/kb/quarantined-domains"),
