@@ -264,6 +264,7 @@ APPEAL_DONATE_PAGES = [
     'thunderbird/153.0/dec26-1c/index.html',
     'thunderbird/153.0/dec26-2a/index.html',
     'thunderbird/153.0/dec26-2b/index.html',
+    'thunderbird/153.0/dec26-2c/index.html',
     'thunderbird/release/sep25r/index.html',
 ]
 
