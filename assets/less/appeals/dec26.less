@@ -253,4 +253,143 @@
       }
     }
   }
+
+  // ==========================================
+  // dec26-2 variants: dec26-1a card and button,
+  // with a new background, a roc on top of it and
+  // a purple title. 2a and 2b only differ from @lg:
+  // 2a has its column right of the centre, 2b left.
+  // ==========================================
+
+  #appeal-body > .appeal-background-dec26-2 {
+    background: linear-gradient(180deg, #93b351 0%, #384838 100%);
+
+    // Small-screen art, centred and 1280px wide (its 2x size) at 768px.
+    &::before {
+      top: 0;
+      left: 50%;
+      width: 167vw;
+      aspect-ratio: 2560 / 1131;
+      transform: translateX(-50%);
+      background-image: url('/media/img/thunderbird/appeal/dec26-2/background-small-screens.webp');
+
+      @media (min-width: @xs) {
+        top: 0;
+        left: 50%;
+        width: 167vw;
+      }
+    }
+
+    // 2560x1354 (its 2x size) or larger, so it always covers the page.
+    // Anchored to the bottom (the grass) and centred, like the column.
+    @media (min-width: @lg) {
+      background: #f3e9f2 none center bottom / auto max(100%, 84.625rem, 52.89vw) no-repeat;
+    }
+  }
+
+  @media (min-width: @lg) {
+    #appeal-body > .appeal-background-dec26-2a {
+      background-image: url('/media/img/thunderbird/appeal/dec26-2/background-a.webp');
+    }
+
+    #appeal-body > .appeal-background-dec26-2b {
+      background-image: url('/media/img/thunderbird/appeal/dec26-2/background-b.webp');
+    }
+  }
+
+  .appeal-background-dec26-2 .dec26-2-roc {
+    position: absolute;
+    display: block;
+    aspect-ratio: 596 / 329;
+    // Top right, next to the title: 115px wide at 375px, 200px at 768px.
+    top: clamp(1.125rem, calc(4.3vw + 0.1rem), 2.25rem);
+    right: clamp(1.25rem, calc(18.3vw - 2.92rem), 6rem);
+    width: clamp(7.1875rem, calc(21.6vw + 2.125rem), 12.5rem);
+
+    @media (min-width: @lg) {
+      top: 7.25rem; // 116px
+      right: auto;
+      width: 18.625rem; // 298px
+    }
+  }
+
+  @media (min-width: @lg) {
+    .appeal-background-dec26-2a .dec26-2-roc {
+      left: calc(50% - 29.25rem); // 468px left of the centre
+    }
+
+    .appeal-background-dec26-2b .dec26-2-roc {
+      left: calc(50% + 4.3125rem); // 69px right of the centre
+    }
+
+    .appeal-background-dec26-2 ~ #appeal-header {
+      padding-block: 8.25rem 8.5rem;
+    }
+
+    // Card starts 24px left of the centre (but stays 40px inside the window).
+    .appeal-background-dec26-2a ~ #appeal-header,
+    .appeal-background-dec26-2a ~ .letter-container {
+      margin-inline-start: min(calc(50% - 1.5rem), calc(100% - 39rem));
+    }
+
+    // Card ends 24px right of the centre (but stays 40px inside the window).
+    .appeal-background-dec26-2b ~ #appeal-header,
+    .appeal-background-dec26-2b ~ .letter-container {
+      margin-inline-start: max(2.5rem, calc(50% - 35rem));
+    }
+  }
+
+  // Below @lg: the title and the card in one centred column, the title
+  // lined up with the card's edge.
+  @media (max-width: (@lg - 0.0625rem)) {
+    .appeal-background-dec26-2 ~ #appeal-header,
+    .appeal-background-dec26-2 ~ .letter-container {
+      align-self: center;
+      margin-inline: auto;
+      max-width: 23.8125rem; // 381px
+
+      @media (min-width: @sm) {
+        max-width: 36.5rem; // 584px
+      }
+    }
+
+    // From @sm, the roc follows the column: its right edge 54px past the card's.
+    @media (min-width: @sm) {
+      .appeal-background-dec26-2 .dec26-2-roc {
+        right: max(1.25rem, calc(50% - 21.625rem));
+      }
+    }
+  }
+
+  // A little wider than the dec26-1a card.
+  .appeal-background-dec26-2 ~ .letter-container {
+    box-shadow: 0 12px 20px 0 rgba(176, 141, 86, 0.2);
+
+    @media (min-width: @sm) {
+      max-width: 36.5rem; // 584px
+      padding-inline: 3rem;
+    }
+
+    // 60px between the card and the footer.
+    @media (min-width: @lg) {
+      margin-block-end: -4rem;
+    }
+  }
+
+  // From @sm, the button fills the card's content width (36.5rem - 2 * 3rem).
+  @media (min-width: @sm) {
+    .appeal-background-dec26-2 ~ .letter-container #donate-button-container {
+      max-width: 30.5rem; // 488px
+
+      .donate-banner {
+        max-width: 30.5rem;
+      }
+    }
+  }
+
+  .appeal-background-dec26-2 ~ #appeal-header #appeal-heading {
+    font-family: @family-metropolis;
+    color: #522C76;
+    text-transform: uppercase;
+  }
 }
