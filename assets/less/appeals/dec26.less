@@ -367,12 +367,23 @@
 
     @media (min-width: @sm) {
       max-width: 36.5rem; // 584px
-      padding-inline: 3.25rem;
+      padding-inline: 3rem;
     }
 
     // 60px between the card and the footer.
     @media (min-width: @lg) {
       margin-block-end: -4rem;
+    }
+  }
+
+  // From @sm, the button fills the card's content width (36.5rem - 2 * 3rem).
+  @media (min-width: @sm) {
+    .appeal-background-dec26-2 ~ .letter-container #donate-button-container {
+      max-width: 30.5rem; // 488px
+
+      .donate-banner {
+        max-width: 30.5rem;
+      }
     }
   }
 
