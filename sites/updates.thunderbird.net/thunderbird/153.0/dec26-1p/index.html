@@ -1,0 +1,13 @@
+{# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/. -#}
+
+{% set fru_form_id = fru_form_id|default('dec26-1p') %}
+{% set utm_content = utm_content|default('cta') %}
+{% set utm_source = utm_source|default('desktop') %}
+{% set utm_medium = utm_medium|default('pop_up') %}
+{% set utm_campaign = utm_campaign|default('dec26-1p_appeal') %}
+{% set donation_base_url = donation_base_url|default(url('updates.153.appeal.dec26-1p.donate')) %}
+
+{# Same as dec26-1a, for the toast/pop-up in-app appeal. #}
+{% extends "thunderbird/153.0/dec26-1a/index.html" %}
